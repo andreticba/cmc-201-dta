@@ -1,0 +1,13 @@
+https://ollama.com/library/nomic-embed-text-v2-moe
+https://ollama.com/library/embeddinggemma
+https://gemma.ai/models/embeddinggemma/
+https://ollama.com/library/granite-embedding
+https://huggingface.co/ibm-granite/granite-embedding-278m-multilingual/raw/main/config.json
+https://ollama.com/library/qwen3-embedding
+https://huggingface.co/Qwen/Qwen3-Embedding-0.6B/raw/main/config.json
+https://ollama.com/library/nomic-embed-text
+https://huggingface.co/nomic-ai/nomic-embed-text-v1.5/raw/main/config.json
+https://ollama.com/library/bge-m3
+https://huggingface.co/BAAI/bge-m3/raw/main/config.json
+https://ollama.com/library/snowflake-arctic-embed2
+https://raw.githubusercontent.com/ollama/ollama/main/docs/api.md

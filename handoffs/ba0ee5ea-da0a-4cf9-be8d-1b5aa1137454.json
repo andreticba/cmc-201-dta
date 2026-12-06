@@ -1,0 +1,32 @@
+{
+  "schema_type": "workflow_handoff",
+  "schema_version": "1.0.0",
+  "envelope": {
+    "handoff_id": "ba0ee5ea-da0a-4cf9-be8d-1b5aa1137454",
+    "created_at": "2026-12-05T21:12:25-04:00",
+    "ttl_seconds": 86400,
+    "source_workflow": "route",
+    "target_workflow": "architect",
+    "direction": "forward",
+    "machine_id": "72a556ad",
+    "status": "pending"
+  },
+  "intent": {
+    "intent_type": "route_dispatch",
+    "source_input": "Sprint CMC-201: MVP Frontend React/TS + Agentes no Vitalia Kit + RAG pgvector(768) com Ollama",
+    "normalized_summary": "specs/001-sprint-cmc201/research-brainstorming.md",
+    "confidence": 1.0,
+    "detected_domain": "architecture",
+    "feature_context": "specs/001-sprint-cmc201"
+  },
+  "session_snapshot": {
+    "active_feature": "specs/001-sprint-cmc201",
+    "machine_id": "72a556ad"
+  },
+  "routing": {
+    "confirmed_by_user": true,
+    "confirmation_timestamp": "2026-12-05T21:12:25-04:00",
+    "suggested_command": "/vitalia-architect",
+    "fallback_used": false
+  }
+}

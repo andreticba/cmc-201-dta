@@ -1,0 +1,150 @@
+qwen3-embedding
+GitHub
+189.3K
+Download
+Models
+Docs
+Pricing
+Sign in
+Download
+Models
+Docs
+Pricing
+Sign in
+qwen3-embedding
+5M
+Downloads
+Updated
+1 year ago
+Building upon the foundational models of the Qwen3 series, Qwen3 Embedding provides a comprehensive range of text embeddings models in various sizes
+Building upon the foundational models of the Qwen3 series, Qwen3 Embedding provides a comprehensive range of text embeddings models in various sizes
+Cancel
+embedding
+0.6b
+4b
+8b
+CLI
+cURL
+Python
+JavaScript
+Documentation
+Documentation
+ollama pull qwen3-embedding
+curl http://localhost:11434/api/embed \
+-d '{
+"model": "qwen3-embedding",
+"input": "Why is the sky blue?"
+}'
+import
+ollama
+response = ollama.embed(
+model=
+'qwen3-embedding'
+,
+input=
+'The sky is blue because of Rayleigh scattering'
+,
+)
+print
+(response.embeddings)
+import
+ollama
+from
+'ollama'
+const
+response =
+await
+ollama.embed({
+model:
+'qwen3-embedding'
+,
+input:
+'The sky is blue because of Rayleigh scattering'
+,
+})
+console.log(response.embeddings)
+Models
+View all →
+Name
+12 models
+Size / Usage
+Context
+Input
+qwen3-embedding:latest
+4.7GB · 40K context window · Text · 1 year ago
+qwen3-embedding:latest
+4.7GB
+40K
+Text
+qwen3-embedding:0.6b
+639MB · 32K context window · Text · 1 year ago
+qwen3-embedding:0.6b
+639MB
+32K
+Text
+qwen3-embedding:4b
+2.5GB · 40K context window · Text · 1 year ago
+qwen3-embedding:4b
+2.5GB
+40K
+Text
+qwen3-embedding:8b
+latest
+4.7GB · 40K context window · Text · 1 year ago
+qwen3-embedding:8b
+latest
+4.7GB
+40K
+Text
+Readme
+Highlights
+The Qwen3 Embedding model series is specifically designed for text embedding tasks. Building upon the dense foundational models of the Qwen3 series, it provides a comprehensive range of text embeddings models in various sizes (0.6B, 4B, and 8B). This series inherits the exceptional multilingual capabilities, long-text understanding, and reasoning skills of its foundational model. The Qwen3 Embedding series represents significant advancements in multiple text embedding and ranking tasks, including text retrieval, code retrieval, text classification, text clustering, and bitext mining.
+Exceptional Versatility
+: The embedding model has achieved state-of-the-art performance across a wide range of downstream application evaluations. The 8B size embedding model ranks
+No.1
+in the MTEB multilingual leaderboard (as of June 5, 2025, score
+70.58
+).
+Comprehensive Flexibility
+: The Qwen3 Embedding series offers a full spectrum of sizes (from 0.6B to 8B) for embedding models, catering to diverse use cases that prioritize efficiency and effectiveness. Developers can seamlessly combine these two modules. Additionally, these models allow for flexible vector definitions across all dimensions, support user-defined instructions to enhance performance for specific tasks, languages, or scenarios.
+Multilingual Capability
+: The Qwen3 Embedding series offer support for over 100 languages, thanks to the multilingual capabilites of Qwen3 models. This includes various programming languages, and provides robust multilingual, cross-lingual, and code retrieval capabilities.
+Qwen3-Embedding-8B
+has the following features:
+Model Type: Text Embedding
+Supported Languages: 100+ Languages
+Number of Paramaters: 8B
+Context Length: 32k
+Embedding Dimension: Up to 4096, supports user-defined output dimensions ranging from 32 to 4096
+For more details, including benchmark evaluation, hardware requirements, and inference performance, please refer to the model’s
+blog
+,
+GitHub
+.
+Write
+Preview
+<img src="/assets/library/qwen3-embedding/d68d4b9c-c9a2-4665-bde1-3b29d5c510c7" width="320" />
+## Highlights
+The Qwen3 Embedding model series is specifically designed for text embedding tasks. Building upon the dense foundational models of the Qwen3 series, it provides a comprehensive range of text embeddings models in various sizes (0.6B, 4B, and 8B). This series inherits the exceptional multilingual capabilities, long-text understanding, and reasoning skills of its foundational model. The Qwen3 Embedding series represents significant advancements in multiple text embedding and ranking tasks, including text retrieval, code retrieval, text classification, text clustering, and bitext mining.
+**Exceptional Versatility**: The embedding model has achieved state-of-the-art performance across a wide range of downstream application evaluations. The 8B size embedding model ranks **No.1** in the MTEB multilingual leaderboard (as of June 5, 2025, score **70.58**).
+**Comprehensive Flexibility**: The Qwen3 Embedding series offers a full spectrum of sizes (from 0.6B to 8B) for embedding models, catering to diverse use cases that prioritize efficiency and effectiveness. Developers can seamlessly combine these two modules. Additionally, these models allow for flexible vector definitions across all dimensions, support user-defined instructions to enhance performance for specific tasks, languages, or scenarios.
+**Multilingual Capability**: The Qwen3 Embedding series offer support for over 100 languages, thanks to the multilingual capabilites of Qwen3 models. This includes various programming languages, and provides robust multilingual, cross-lingual, and code retrieval capabilities.
+**Qwen3-Embedding-8B** has the following features:
+- Model Type: Text Embedding
+- Supported Languages: 100+ Languages
+- Number of Paramaters: 8B
+- Context Length: 32k
+- Embedding Dimension: Up to 4096, supports user-defined output dimensions ranging from 32 to 4096
+For more details, including benchmark evaluation, hardware requirements, and inference performance, please refer to the model's [blog](https://qwenlm.github.io/blog/qwen3-embedding/), [GitHub](https://github.com/QwenLM/Qwen3-Embedding).
+Paste, drop or click to upload images (.png, .jpeg, .jpg, .svg, .gif)
+© 2026 Ollama
+Blog
+Docs
+GitHub
+Discord
+X (Twitter)
+Support
+Meetups
+Careers
+Privacy
+Terms

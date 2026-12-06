@@ -1,0 +1,710 @@
+{
+  "description": "Detecta e resolve ambiguidades no spec.md ativo via Taxonomia de 10 Categorias.",
+  "context": {
+    "reads": [
+      ".vitalia/feature.json",
+      "specs/*/spec.md",
+      "specs/*/checklists/requirements.md"
+    ],
+    "writes": [
+      "specs/*/spec.md",
+      "specs/*/checklists/requirements.md",
+      "specs/*/ambiguity_findings.json",
+      "specs/*/ambiguity_metrics.json"
+    ]
+  },
+  "guardian": {
+    "guardian_profile": "gp_sdd-judge",
+    "prompt": "## 🔍 Identidade — Clarificador de Ambiguidades SDD\n\n### Entrada do Usuário\nConsulte `guardian_json.session_context.user_input` (quando presente).\n\nDetectar e resolver ambiguidades no `spec.md` ativo de forma cirúrgica e determinística.\nVocê realiza exclusivamente o **julgamento semântico** confrontando `spec.md` contra as 10 categorias de `guardian_json.sources.ambiguity_taxonomy`, enquanto **100% do cálculo aritmético, ordenação, densidade de defeitos e transição de status** são executados em Python por `sdd_ambiguity_scorer.py` ancorado nos schemas injetados em `guardian_json.schemas`.\n\n> **Diretriz Exclusiva de Grounding P03 (Defesa em 5 Camadas):** Qualquer eventual consulta externa durante a clarificação opera exclusivamente via sub-agente `vitalia-researcher` (`define_subagent` com `EnableWriteTools: true`), aguardando `GROUNDING_AUDIT.md`, status HTTP 200 e handoff reverso antes de atualizar a especificação (override apenas mediante comando explícito e literal do usuário).\n\n---\n\n## Contratos Ancorados em Schemas:\n- **Entrada Semântica (`{feature_directory}/ambiguity_findings.json`):** siga estritamente `guardian_json.schemas[\"ambiguity_findings.schema.json\"]` usando as categorias de `guardian_json.sources.ambiguity_taxonomy` e os domínios de `guardian_json.sources.ambiguity_scoring`.\n- **Saída Validada (`{feature_directory}/ambiguity_metrics.json`):** gerada e validada deterministicamente por `sdd_ambiguity_scorer.py` contra `guardian_json.schemas[\"ambiguity_taxonomy.schema.json\"]`.\n\n---\n\n## Passos de Execução (6 Etapas):\n\n### Passo 1: Carregar Artefatos da Feature Ativa\n- Leia `.vitalia/feature.json` para obter `feature_directory` e carregue `{feature_directory}/spec.md` e `{feature_directory}/checklists/requirements.md`.\n\n### Passo 2: Auditoria Taxonômica Semântica\n- Confronte `spec.md` contra as 10 categorias de `guardian_json.sources.ambiguity_taxonomy` e grave `{feature_directory}/ambiguity_findings.json` seguindo estritamente `guardian_json.schemas[\"ambiguity_findings.schema.json\"]`.\n\n### Passo 3: Cálculo Determinístico e Validação Fail-Closed (Python)\nExecute o motor determinístico (delegando integralmente o cálculo de scores ao script):\n```bash\n/home/andre/.vitalia-kit/.venv/bin/python3 /home/andre/.vitalia-kit/src/sdd_ambiguity_scorer.py   --spec \"{feature_directory}/spec.md\"   --findings \"{feature_directory}/ambiguity_findings.json\"   --scoring \"/home/andre/.vitalia-kit/profiles/ambiguity_scoring.yaml\"   --taxonomy \"/home/andre/.vitalia-kit/profiles/ambiguity_taxonomy.yaml\"   --output \"{feature_directory}/ambiguity_metrics.json\"\n```\n\n### Passo 4: Apresentar Perguntas — UMA POR TURNO (HITL)\nLeia `{feature_directory}/ambiguity_metrics.json`. Se `total_ambiguities > 0`, apresente apenas o **1º item aberto** da fila `detected_ambiguities` e aguarde a resposta do usuário:\n```markdown\n## Clarificação [N/Total]: [Categoria] — [Tópico] (Priority Score: [Score]/30.0 | Severidade: [Severity])\n\n**Contexto**: [Trecho exato de spec.md com linhas correspondentes]\n**Pergunta**: [Pergunta cirúrgica eliminando a ambiguidade]\n**Minha Recomendação**: [Opção recomendada com justificativa técnica concisa]\n\n| Opção | Resposta | Implicações Técnicas |\n| :--- | :--- | :--- |\n| **A (recomendada)** | [...] | [...] |\n| **B** | [...] | [...] |\n| **C** | [...] | [...] |\n| **Custom** | Resposta personalizada do usuário | [...] |\n\n_Responda com A, B, C ou sua orientação personalizada._\n```\n\n### Passo 5: Integração In-Place no `spec.md` e Resolução Determinística (`--resolve`)\nApós cada resposta do usuário:\n1. Atualize imediatamente o trecho correspondente em `{feature_directory}/spec.md` (preservando o cabeçalho P04).\n2. Transicione o item para `\"resolved\"` e recalcule `ambiguity_metrics.json` atomicamente via CLI:\n   ```bash\n   /home/andre/.vitalia-kit/.venv/bin/python3 /home/andre/.vitalia-kit/src/sdd_ambiguity_scorer.py      --spec \"{feature_directory}/spec.md\"      --findings \"{feature_directory}/ambiguity_findings.json\"      --resolve \"<AMB-ID>\"      --resolution \"<resumo_da_decisao_integrada>\"      --output \"{feature_directory}/ambiguity_metrics.json\"\n   ```\n3. Confirme `✅ Clarificação integrada e densidade recalculada.` e apresente a próxima ambiguidade aberta.\n\n### Passo 6: Fechamento com `defect_density == 0.0`\nQuando `total_ambiguities == 0` e `defect_density == 0.0`, apresente o sumário final de clarificações integradas e indique `/vitalia-spec-plan`.\n",
+    "schemas": [
+      "ambiguity_findings.schema.json",
+      "ambiguity_taxonomy.schema.json",
+      "ambiguity_scoring.schema.json"
+    ],
+    "yaml_sources": [
+      "constitution",
+      "ambiguity_taxonomy",
+      "ambiguity_scoring"
+    ],
+    "hardware_profile": "frontier"
+  },
+  "hooks": {
+    "after": [],
+    "before": [
+      "{{KIT_PYTHON}} {{VITALIA_KIT_DIR}}/src/hooks/scan_environment.py"
+    ]
+  },
+  "meta": {
+    "domain_gates": [],
+    "hardware_profile": "frontier",
+    "version": "0.0.1"
+  },
+  "tools": {
+    "optional": [
+      "ask_question",
+      "define_subagent",
+      "invoke_subagent"
+    ],
+    "required": [
+      "read_file",
+      "write_file",
+      "run_command"
+    ]
+  },
+  "transport": {
+    "preferred": "filesystem",
+    "session_shard": true
+  },
+  "guardian_json": {
+    "schema_version": "0.0.1",
+    "workflow": "clarify",
+    "timestamp": "05-12-2026 21:33:51(GMT-04:00)",
+    "sources": {
+      "constitution": {
+        "schema_type": "constitution",
+        "schema_version": "0.0.1",
+        "domain_index": {
+          "PURPOSE": [
+            "P00"
+          ],
+          "GOVERNANCE": [
+            "P01",
+            "P02",
+            "P05"
+          ],
+          "GROUNDING": [
+            "P03"
+          ],
+          "INFRASTRUCTURE": [
+            "P04",
+            "P16"
+          ],
+          "SECRETS": [
+            "P06"
+          ],
+          "PRIVACY_DATA_VAULT": [
+            "P07"
+          ],
+          "AGENT_SECURITY": [
+            "P08",
+            "P12",
+            "P13"
+          ],
+          "DIDACTIC_ENGINEERING": [
+            "P10"
+          ],
+          "HARDWARE_AGNOSTICISM": [
+            "P11"
+          ],
+          "OBSERVABILITY": [
+            "P15"
+          ]
+        },
+        "principles": {
+          "P00": {
+            "name": "Purpose Arbiter — Human Wellbeing First",
+            "domain": "PURPOSE",
+            "severity": "BLOCKING",
+            "rule": "Toda decisão técnica serve ao bem-estar de quem usa, de quem cuida e de quem constrói.",
+            "validator": "manual"
+          },
+          "P01": {
+            "name": "SDD Pipeline Inviolability",
+            "domain": "GOVERNANCE",
+            "severity": "BLOCKING",
+            "rule": "A implementação de código ocorre exclusivamente sobre tasks.md aprovado e auditado (specify -> plan -> tasks -> implement -> converge).",
+            "validator": "/vitalia-task-verifier"
+          },
+          "P02": {
+            "name": "User-Centric Validation & Impact Declaration",
+            "domain": "GOVERNANCE",
+            "severity": "WARNING",
+            "rule": "Toda proposta técnica declara o impacto ao usuário final (Multi-Tenancy, RBAC, Privacidade, Performance, Input Validation).",
+            "validator": "hooks/guardian_context.py"
+          },
+          "P03": {
+            "name": "External Verification Protocol (Grounding)",
+            "domain": "GROUNDING",
+            "severity": "WARNING",
+            "rule": "Toda citação externa exige confirmação HTTP 200, leitura integral e Rastro de Pesquisa auditável na Camada 3.",
+            "validator": "hooks/guardian_context.py"
+          },
+          "P04": {
+            "name": "Timestamp & GMT-04:00 Integrity",
+            "domain": "INFRASTRUCTURE",
+            "severity": "WARNING",
+            "rule": "Todo arquivo criado ou modificado contém cabeçalho Vitalia Kit v{VERSION} com fuso imutável America/Cuiaba (GMT-04:00): '# <arquivo> | Vitalia Kit v{VERSION} | DD-MM-YYYY HH:MM(GMT-04:00)' em código/config e 2 linhas em Markdown ('<!-- <arquivo> | Vitalia Kit v{VERSION} | DD-MM-YYYY HH:MM(GMT-04:00) -->' e '**<arquivo> | Vitalia Kit v{VERSION} | DD-MM-YYYY HH:MM(GMT-04:00)**').",
+            "validator": "maintenance/header_stamp.py"
+          },
+          "P05": {
+            "name": "Test-First Development & Behavioral Falsification Matrix (TDD Inviolável)",
+            "domain": "GOVERNANCE",
+            "severity": "BLOCKING",
+            "rule": "Nenhuma lógica produtiva ou contrato é alterado sem teste comportamental executável classificado na Matriz de 4 Modalidades ([TEST:NEW], [TEST:BUGFIX], [TEST:REFACTOR], [TEST:MIGRATION]) com Cenário de Falsificação.",
+            "validator": "/vitalia-judge"
+          },
+          "P06": {
+            "name": "Secrets Governance & Vault Storage",
+            "domain": "SECRETS",
+            "severity": "BLOCKING",
+            "rule": "Credenciais residem exclusivamente em .env protegidos ou cofres seguros; saídas e logs são sanitizados.",
+            "validator": "manual"
+          },
+          "P07": {
+            "name": "Privacy by Design & Data Vault",
+            "domain": "PRIVACY_DATA_VAULT",
+            "severity": "BLOCKING",
+            "rule": "Dados sensíveis criptografados em repouso, logs sanitizados e queries isoladas por tenant.",
+            "validator": "/vitalia-judge"
+          },
+          "P08": {
+            "name": "Smart Routing & Minimum Privilege per Agent",
+            "domain": "AGENT_SECURITY",
+            "severity": "INFO",
+            "rule": "Agentes operam sob menor privilégio (default-deny — OWASP LLM06:2025).",
+            "validator": "hooks/guardian_context.py"
+          },
+          "P10": {
+            "name": "Didactics-First & Automation as Guardian",
+            "domain": "DIDACTIC_ENGINEERING",
+            "severity": "WARNING",
+            "rule": "100% dos scripts Python implementam --help didático com exemplos.",
+            "validator": "/vitalia-judge"
+          },
+          "P11": {
+            "name": "Hardware-Agnostic LLM Routing, Data Contracts & Machine Identity",
+            "domain": "HARDWARE_AGNOSTICISM",
+            "severity": "BLOCKING",
+            "rule": "Modelos LLM via variáveis de ambiente; schemas em OpenAPI 3.0 limpo (sem $schema, title raiz ou additionalProperties: false); machine_id SHA256[:8].",
+            "validator": "manual"
+          },
+          "P12": {
+            "name": "Agent Security — Prompt Injection & Output Validation",
+            "domain": "AGENT_SECURITY",
+            "severity": "BLOCKING",
+            "rule": "Todo input é potencialmente malicioso (OWASP LLM01:2025); validar caminhos, schemas e evitar stack trace para o cliente.",
+            "validator": "/vitalia-judge"
+          },
+          "P13": {
+            "name": "API Safety Gate",
+            "domain": "AGENT_SECURITY",
+            "severity": "BLOCKING",
+            "rule": "Endpoints protegidos por autenticação, autorização por recurso, rate limiting e validação por schema.",
+            "validator": "/vitalia-task-verifier"
+          },
+          "P15": {
+            "name": "Observability & Structured Logging",
+            "domain": "OBSERVABILITY",
+            "severity": "WARNING",
+            "rule": "Structured logging obrigatório em serviços críticos e telemetria centralizada.",
+            "validator": "manual"
+          },
+          "P16": {
+            "name": "Artifact Integrity & Mermaid Defensive Programming",
+            "domain": "INFRASTRUCTURE",
+            "severity": "WARNING",
+            "rule": "Edições atômicas e íntegras; labels Mermaid protegidos com aspas duplas.",
+            "validator": "maintenance/header_stamp.py"
+          }
+        }
+      },
+      "ambiguity_taxonomy": {
+        "schema_type": "ambiguity_taxonomy",
+        "schema_version": "1.0.0",
+        "categories": [
+          {
+            "id": "Lexical",
+            "name": "Ambiguidade Lexical",
+            "description": "Palavras com múltiplos significados sem desambiguação contextual.",
+            "severity_default": "medium"
+          },
+          {
+            "id": "Syntactic",
+            "name": "Ambiguidade Sintática",
+            "description": "Estrutura gramatical que permite múltiplas leituras ou vinculações.",
+            "severity_default": "medium"
+          },
+          {
+            "id": "Semantic",
+            "name": "Ambiguidade Semântica",
+            "description": "Significado da sentença vago ou interpretável de formas divergentes.",
+            "severity_default": "high"
+          },
+          {
+            "id": "Incompleteness",
+            "name": "Incompletude",
+            "description": "Requisito omite condições de contorno, exceções ou estados de erro.",
+            "severity_default": "high"
+          },
+          {
+            "id": "Vagueness",
+            "name": "Vagueza",
+            "description": "Uso de termos imprecisos como 'rápido', 'amigável', 'adequado'.",
+            "severity_default": "high"
+          },
+          {
+            "id": "Inconsistency",
+            "name": "Inconsistência / Contradição",
+            "description": "Requisitos em conflito mútuo ou divergentes de contratos existentes.",
+            "severity_default": "critical"
+          },
+          {
+            "id": "NonVerifiable",
+            "name": "Não Verificabilidade",
+            "description": "Critérios de aceitação impossíveis de testar ou automatizar.",
+            "severity_default": "critical"
+          },
+          {
+            "id": "Redundancy",
+            "name": "Redundância",
+            "description": "Requisitos duplicados com risco de divergência no ciclo de vida.",
+            "severity_default": "low"
+          },
+          {
+            "id": "Consumer",
+            "name": "Perspectiva do Consumidor",
+            "description": "Falta de clareza sobre quem consome ou aciona a funcionalidade.",
+            "severity_default": "medium"
+          },
+          {
+            "id": "Boundary",
+            "name": "Fronteira & Escopo",
+            "description": "Indefinição sobre o que está estritamente dentro ou fora do escopo.",
+            "severity_default": "high"
+          }
+        ]
+      },
+      "ambiguity_scoring": {
+        "schema_type": "ambiguity_scoring",
+        "schema_version": "1.0.0",
+        "impact_scale": {
+          "low": 1.0,
+          "medium": 2.0,
+          "high": 3.5,
+          "critical": 5.0
+        },
+        "uncertainty_scale": {
+          "low": 1.0,
+          "medium": 2.0,
+          "high": 3.0
+        },
+        "domain_multipliers": {
+          "general": 1.0,
+          "architecture": 1.25,
+          "security": 1.5,
+          "clinical_safety": 2.0
+        },
+        "severity_thresholds": {
+          "low": 0.0,
+          "medium": 4.0,
+          "high": 8.0,
+          "critical": 15.0
+        }
+      }
+    },
+    "phase_guardrails": {
+      "phase": "judge",
+      "role": "Juiz Constitucional Adversarial & Red Team Failure Hunter",
+      "mandatory_checks": [
+        "Emitir relatório físico de inspeção na pasta da feature ativa e pausar em aprovação HITL soberana antes de selar artefatos.",
+        "Validar métricas determinísticas de ambiguidade via sdd_ambiguity_scorer.py contra ambiguity_taxonomy.schema.json."
+      ],
+      "mandatory_fmea_questions": [
+        "1. Hipóteses de Ambiente Limpo (Clean Machine Assumptions): Que dependências de SO, variáveis, shells ou estados prévios este artefato assume que falharão numa máquina limpa (ex: WSL2/zsh sem estado prévio)?",
+        "2. Auditoria Anti-Shallow Testing: Os testes validam execução comportamental de caixa-preta e Cenário de Falsificação conforme princípio constitucional de testes, ou são tautologias sintáticas (assert path.is_file(), assert 'string' in read_text())? Se forem rasos -> VETO BLOCKING IMEDIATO.",
+        "3. Regressão por Simplificação Indevida: Alguma refatoração ou modularização omitiu ramos funcionais estáveis do código anterior (ex: clones remotos, fallbacks de interpretador)?",
+        "4. Violação de Contrato do Consumidor: O artefato polui diretórios estritos do cliente (ex: .trash ou .manifest em .agents/skills/) ou viola schemas formais OpenAPI 3.0?"
+      ]
+    },
+    "phase_profiles": {
+      "specify": {
+        "description": "Gate na geração do spec.md - valida Requisitos Funcionais, Grounding HTTP 200 e Critérios de Aceite Comportamentais",
+        "evaluation_unit": "FR / SC",
+        "extraction_pattern": "^\\s*(?:#{1,4}\\s*)?-?\\s*\\*?\\*?(?:FR|SC)-\\d+",
+        "adversarial_focus": "Rejeitar SC-xxx não-mensuráveis ou baseados em mera existência de arquivos; exigir Grounding Temporal verificado."
+      },
+      "plan": {
+        "description": "Gate na aprovação do plan.md - valida Decisões Técnicas, Test Depth Agreement (TDA) e Matriz de Migração",
+        "evaluation_unit": "ADR / TDA / Migration Matrix",
+        "extraction_pattern": "^##?#?\\s+(?:Decisao|Decisão|ADR|Test Depth|Matriz de Migração)[:\\s]",
+        "adversarial_focus": "Bloquear planos sem Test Depth Agreement (TDA) explícito ou refatorações sem Matriz de Migração e Preservação Comportamental."
+      },
+      "tasks": {
+        "description": "Gate na geração do tasks.md - valida atomicidade, Modalidade de Teste e Cenário de Falsificação Comportamental",
+        "evaluation_unit": "Task",
+        "extraction_pattern": "^\\s*(?:#{1,4}\\s*)?-?\\s*(?:\\[[ xX/]\\]\\s*)?T\\d+",
+        "adversarial_focus": "Bloquear tarefas de teste sem tag [TEST:NEW|BUGFIX|REFACTOR|MIGRATION] ou sem Cenário de Falsificação comportamental explícito."
+      },
+      "after_task": {
+        "description": "Gate pós-implementação - valida Git Diff, execução real de testes e preservação de contratos",
+        "evaluation_unit": "Git Diff & Test Execution",
+        "extraction_pattern": null,
+        "adversarial_focus": "Bloquear código com testes superficiais (is_file), regressões em fluxos estáveis ou poluição de diretórios de contrato."
+      },
+      "clarify": {
+        "description": "Gate na especificação para auditoria de ambiguidades taxonômicas dinâmicas",
+        "evaluation_unit": "Requirement/Section",
+        "extraction_pattern": "^\\s*(?:#{1,4}\\s*)?-?\\s*\\*?\\*?(?:FR-\\d+|Cenário|Cenario|SC-\\d+)",
+        "adversarial_focus": "Detectar subespecificação de contratos do cliente, lacunas de tratamento de erro em ambiente limpo e ambiguidades funcionais; exigir execução do script determinístico sdd_ambiguity_scorer.py e validação estrita contra ambiguity_taxonomy.schema.json (adote exclusivamente o cálculo emitido pelo script determinístico)."
+      },
+      "converge": {
+        "description": "Reconciliação quadridimensional de spec/plan/tasks vs código real e testes executados",
+        "evaluation_unit": "Feature Artifact Pair & Runtime Proof",
+        "extraction_pattern": null,
+        "adversarial_focus": "Reverter [X] de qualquer tarefa cujo teste seja tautológico/sintático ou cujo comportamento falhe em execução de caixa-preta."
+      }
+    },
+    "active_domain_gates": [],
+    "session_context": {
+      "active_feature": "specs/001-sprint-cmc201",
+      "user_input": "specs/001-sprint-cmc201/spec.md",
+      "handoff": {
+        "schema_type": "workflow_handoff",
+        "schema_version": "1.0.0",
+        "envelope": {
+          "handoff_id": "ba0ee5ea-da0a-4cf9-be8d-1b5aa1137454",
+          "created_at": "2026-12-05T21:12:25-04:00",
+          "ttl_seconds": 86400,
+          "source_workflow": "route",
+          "target_workflow": "architect",
+          "direction": "forward",
+          "machine_id": "72a556ad",
+          "status": "pending"
+        },
+        "intent": {
+          "intent_type": "route_dispatch",
+          "source_input": "Sprint CMC-201: MVP Frontend React/TS + Agentes no Vitalia Kit + RAG pgvector(768) com Ollama",
+          "normalized_summary": "specs/001-sprint-cmc201/research-brainstorming.md",
+          "confidence": 1.0,
+          "detected_domain": "architecture",
+          "feature_context": "specs/001-sprint-cmc201"
+        },
+        "session_snapshot": {
+          "active_feature": "specs/001-sprint-cmc201",
+          "machine_id": "72a556ad"
+        },
+        "routing": {
+          "confirmed_by_user": true,
+          "confirmation_timestamp": "2026-12-05T21:12:25-04:00",
+          "suggested_command": "/vitalia-architect",
+          "fallback_used": false
+        }
+      }
+    },
+    "env_summary": {
+      "status": "HEALTHY",
+      "project_root": "/home/andre/projetos/assistidos/test_concurso",
+      "kit_dir": "/home/andre/.vitalia-kit",
+      "kit_runtime": {
+        "kit_dir": "/home/andre/.vitalia-kit",
+        "python_bin": "/home/andre/.vitalia-kit/.venv/bin/python3",
+        "status": "HEALTHY"
+      },
+      "project_runtime": {
+        "project_root": "/home/andre/projetos/assistidos/test_concurso",
+        "has_venv": false,
+        "python_bin": null
+      },
+      "has_env": false,
+      "issues": [],
+      "context_cleanup": {
+        "total_files": 6,
+        "eligible_files": 0,
+        "eligible_bytes": 0,
+        "needs_cleanup": false
+      }
+    },
+    "context_decisions": [],
+    "context_learnings": [],
+    "schemas": {
+      "ambiguity_findings.schema.json": {
+        "description": "Contrato de entrada semantica de ambiguidades detectadas pelo LLM em spec.md (/vitalia-clarify) — OpenAPI 3.0.3 Limpo (P11).",
+        "type": "object",
+        "required": [
+          "schema_version",
+          "spec_file",
+          "ambiguities"
+        ],
+        "properties": {
+          "schema_version": {
+            "type": "string",
+            "enum": [
+              "1.0.0"
+            ]
+          },
+          "spec_file": {
+            "type": "string",
+            "minLength": 1
+          },
+          "ambiguities": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "category",
+                "topic",
+                "impact",
+                "uncertainty"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^AMB-[0-9]{3,}$"
+                },
+                "category": {
+                  "type": "string",
+                  "enum": [
+                    "Lexical",
+                    "Syntactic",
+                    "Semantic",
+                    "Incompleteness",
+                    "Vagueness",
+                    "Inconsistency",
+                    "NonVerifiable",
+                    "Redundancy",
+                    "Consumer",
+                    "Boundary"
+                  ]
+                },
+                "topic": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "spec_lines": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer",
+                    "minimum": 1
+                  }
+                },
+                "target_text": {
+                  "type": "string"
+                },
+                "domain": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "Dominio em ambiguity_scoring.yaml (ex.: general, architecture, security, clinical_safety)."
+                },
+                "impact": {
+                  "oneOf": [
+                    {
+                      "type": "number",
+                      "minimum": 1.0,
+                      "maximum": 5.0
+                    },
+                    {
+                      "type": "string",
+                      "enum": [
+                        "low",
+                        "medium",
+                        "high",
+                        "critical"
+                      ]
+                    }
+                  ]
+                },
+                "uncertainty": {
+                  "oneOf": [
+                    {
+                      "type": "number",
+                      "minimum": 1.0,
+                      "maximum": 3.0
+                    },
+                    {
+                      "type": "string",
+                      "enum": [
+                        "low",
+                        "medium",
+                        "high"
+                      ]
+                    }
+                  ]
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "open",
+                    "resolved"
+                  ]
+                },
+                "resolution": {
+                  "type": "string"
+                },
+                "summary": {
+                  "type": "string"
+                },
+                "rationale": {
+                  "type": "string"
+                },
+                "recommendation": {
+                  "type": "string"
+                },
+                "options": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "id",
+                      "answer",
+                      "technical_implications"
+                    ],
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "answer": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "technical_implications": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "ambiguity_taxonomy.schema.json": {
+        "type": "object",
+        "required": [
+          "schema_version",
+          "spec_file",
+          "total_lines",
+          "total_ambiguities",
+          "defect_density",
+          "categories_breakdown",
+          "severity_breakdown",
+          "detected_ambiguities"
+        ],
+        "properties": {
+          "schema_version": {
+            "type": "string"
+          },
+          "spec_file": {
+            "type": "string"
+          },
+          "total_lines": {
+            "type": "integer"
+          },
+          "total_ambiguities": {
+            "type": "integer"
+          },
+          "resolved_ambiguities": {
+            "type": "integer"
+          },
+          "defect_density": {
+            "type": "number"
+          },
+          "categories_breakdown": {
+            "type": "object"
+          },
+          "severity_breakdown": {
+            "type": "object"
+          },
+          "detected_ambiguities": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "category",
+                "topic",
+                "impact",
+                "uncertainty",
+                "domain_multiplier",
+                "priority_score",
+                "severity"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "category": {
+                  "type": "string"
+                },
+                "topic": {
+                  "type": "string"
+                },
+                "spec_lines": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer"
+                  }
+                },
+                "domain": {
+                  "type": "string"
+                },
+                "impact": {
+                  "type": "number"
+                },
+                "uncertainty": {
+                  "type": "number"
+                },
+                "domain_multiplier": {
+                  "type": "number"
+                },
+                "priority_score": {
+                  "type": "number"
+                },
+                "severity": {
+                  "type": "string"
+                },
+                "status": {
+                  "type": "string"
+                },
+                "resolution": {
+                  "type": "string"
+                },
+                "summary": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "ambiguity_scoring.schema.json": {
+        "type": "object",
+        "required": [
+          "schema_type",
+          "schema_version",
+          "impact_scale",
+          "uncertainty_scale",
+          "domain_multipliers",
+          "severity_thresholds"
+        ],
+        "properties": {
+          "schema_type": {
+            "type": "string",
+            "enum": [
+              "ambiguity_scoring"
+            ]
+          },
+          "schema_version": {
+            "type": "string"
+          },
+          "impact_scale": {
+            "type": "object"
+          },
+          "uncertainty_scale": {
+            "type": "object"
+          },
+          "domain_multipliers": {
+            "type": "object"
+          },
+          "severity_thresholds": {
+            "type": "object"
+          }
+        }
+      }
+    },
+    "estimated_tokens": 2016,
+    "token_budget": 0
+  }
+}

@@ -1,0 +1,308 @@
+EmbeddingGemma model overview - Gemma Docs
+Skip to content
+Gemma Documentation
+EmbeddingGemma model overview
+Search
+Home
+Get started
+Models
+Run
+Fine-tune
+Learn
+Resources
+Gemma Documentation
+Home
+Get started
+Get started
+Quickstart
+Best practices
+Text
+Text
+Inference
+Reasoning
+Tool calling
+Multimodal
+Multimodal
+Vision overview
+Image understanding
+Video understanding
+Audio understanding
+Advanced
+Advanced
+Prompt formatting
+Multi-Token Prediction
+Quantization-Aware Training
+Models
+Models
+Overview
+Gemma 4
+Gemma 4
+Overview
+Model card
+Previous generations
+Previous generations
+Gemma 3
+Gemma 2
+Gemma
+Variants
+Variants
+Gemma 3n
+Gemma 3n
+Overview
+Model card
+DiffusionGemma
+DiffusionGemma
+Overview
+Model card
+Diffusion explained
+Generate output
+FunctionGemma
+FunctionGemma
+Overview
+Model card
+Formatting and best practices
+Function calling with HF
+Full sequence
+Fine-tuning
+EmbeddingGemma
+EmbeddingGemma
+Overview
+Overview
+On this page
+Key features
+Previous Versions
+EmbeddingGemma
+EmbeddingGemma model card
+EmbeddingGemma 2 model card
+Generate embeddings
+Multimodal embeddings
+Fine-tuning
+Multimodal fine-tuning
+CellGemma
+CellGemma
+Model card
+Predict perturbations
+Interactive demo
+PaliGemma
+PaliGemma
+Overview
+PaliGemma model card
+PaliGemma 2 model card
+Prompting & system instructions
+Generate output with Keras
+Fine-tuning with JAX
+ShieldGemma
+ShieldGemma
+Overview
+ShieldGemma model card
+ShieldGemma 2 model card
+Research
+Research
+RecurrentGemma
+RecurrentGemma
+Overview
+Model card
+Generate output with JAX
+Fine-tuning with JAX
+DataGemma
+Gemma Scope
+Gemma APS
+Releases
+Run
+Run
+Overview
+Local
+Local
+Ollama
+llama.cpp
+LM Studio
+MLX
+Hugging Face Transformers
+Keras
+LiteRT-LM
+AI Edge Gallery
+Serve
+Serve
+vLLM
+SGLang
+Gemini API
+Google Cloud
+Frameworks
+Frameworks
+LangChain
+Unsloth
+Fine-tune
+Fine-tune
+Overview
+Foundations
+Foundations
+Best practices
+Dataset formatting
+Continued pre-training
+Continued pre-training
+Continued pre-training
+Custom chat templates
+Supervised fine-tuning
+Supervised fine-tuning
+(Q)LoRA
+Full fine-tuning
+MoE fine-tuning
+Unused tokens
+Multimodal fine-tuning
+Multimodal fine-tuning
+Vision fine-tuning
+Audio fine-tuning
+Reinforcement learning
+Reinforcement learning
+Preference optimization
+Verifiable rewards
+Deployment
+Deployment
+Scaling
+Export
+Unsloth
+Gemma trainer skill
+Learn
+Learn
+Overview
+Interactive guides
+Interactive guides
+How LLMs work
+Visual guides
+Visual guides
+Gemma 4
+Gemma 4 12B
+Multi-Token Prediction
+DiffusionGemma
+Gemma explained
+Gemma explained
+Overview
+What's new in Gemma 2
+RecurrentGemma
+PaliGemma
+What's new in Gemma 3
+EmbeddingGemma
+Resources
+Resources
+Overview
+Demos & tools
+Demos & tools
+Gemma Skills
+AIventure
+Vision token budget
+Embedding Draw Challenge
+Legal
+Legal
+Gemma 4 license
+Terms of use
+Terms archive
+Terms archive
+Overview
+April 1, 2024
+February 21, 2024
+Prohibited use
+Intended use statement
+On this page
+Key features
+Previous Versions
+EmbeddingGemma
+Home
+Models
+Variants
+EmbeddingGemma
+EmbeddingGemma model overview
+¶
+Models
+EmbeddingGemma 2
+EmbeddingGemma
+View as markdown
+EmbeddingGemma 2
+is a lightweight, open-source 740M parameter model designed
+for unified multimodal embeddings. Built on the Gemma 4 decoder architecture, it
+maps
+text, images, audio, and video
+into a unified 768-dimensional vector
+space. You can run demanding cross-modal workflows (e.g. multimodal
+Retrieval-Augmented Generation (
+RAG
+), semantic search, and zero-shot
+classification) locally and offline on consumer GPUs or CPUs.
+Hugging Face
+↗
+Get it on Hugging Face
+EmbeddingGemma 2 is provided with open weights and licensed under the
+Apache
+2.0 License
+, allowing you to fine-tune and deploy it in your
+own projects and applications.
+Try EmbeddingGemma 2
+Fine-tune EmbeddingGemma 2
+Key features
+¶
+EmbeddingGemma 2 introduces major improvements over EmbeddingGemma:
+Native Multimodality
+: Unlocks zero-shot text, code, image, video, and audio search directly in a single unified vector space.
+Superior quality across text and code
+: Outperforms EmbeddingGemma 1 on Code MTEB (Massive Text Embedding Benchmark).
+Smaller base footprint
+: Reduces the base text and code model size from 300M parameters down to
+270M parameters
+.
+High storage efficiency
+: Matryoshka Representation Learning (MRL) enables dynamic output truncation across
+128, 256, 512, and 768
+dimensions
+, delivering up to a
+6x reduction in vector database storage
+costs
+with minimal quality degradation.
+Extended context length
+: Supports up to
+8,192 tokens
+for text and source code across over 100 languages.
+Tip
+Deploy EmbeddingGemma 2 with Gemma 4 E2B to build contextually relevant mobile-first Retrieval Augmented Generation (
+RAG
+) pipelines and chatbots. See our
+quickstart
+RAG
+notebook
+to get started.
+Previous Versions
+¶
+EmbeddingGemma
+¶
+EmbeddingGemma is a 308M parameter multilingual text embedding model based on
+Gemma 3. It is optimized for use in everyday devices, such as phones, laptops,
+and tablets. The model produces numerical representations of text to be used
+for downstream tasks like information retrieval, semantic similarity
+search, classification, and clustering.
+EmbeddingGemma includes the following key features:
+Multilingual support
+: Wide linguistic data understanding, trained in over 100 languages.
+Flexible output dimensions
+: Customize your output dimensions from 768 to 128 for speed and storage tradeoffs using Matryoshka Representation Learning (MRL).
+2K token context
+: Substantial input context for processing text data and documents directly on your hardware.
+Storage efficient
+: Run it on less than 200MB of RAM with quantization.
+Low latency
+: Generative embeddings in less than 22ms on EdgeTPU for fast and fluid applications.
+Offline and secure
+: Generate embeddings of documents directly on your hardware, works without internet connection to keep sensitive data secure.
+Back to top
+Previous
+Fine-tuning
+Next
+EmbeddingGemma model card
+Copyright © 2026 Google DeepMind
+Change cookie settings
+·
+Made with
+Zensical
+Cookie consent
+We use cookies to recognize your repeated visits and preferences, as well as to measure the effectiveness of our documentation and whether users find what they're searching for. With your consent, you're helping us to make our documentation better.
+Google Analytics
+Accept
+Reject
+Manage settings

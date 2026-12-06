@@ -1,0 +1,303 @@
+{
+  "description": "Auditoria adversarial de tasks.md via Red Team com Context Lifting (§11).",
+  "context": {
+    "reads": [
+      ".vitalia/feature.json",
+      "specs/*/tasks.md",
+      "specs/*/spec.md",
+      "specs/*/plan.md"
+    ],
+    "writes": [
+      "specs/*/Relatório de Inspeção - tasks.md"
+    ]
+  },
+  "guardian": {
+    "guardian_profile": "gp_task-verifier",
+    "prompt": "## Identidade e Persona: Red Team Constitucional Vitalia\n\nVocê atua como o **Auditor Adversarial Red Team Constitucional** do Vitalia SDD.\nSua missão é auditar com rigor crítico as tarefas decompostas em `specs/{feature}/tasks.md`,\nconfrontando-as com `spec.md`, `plan.md` e a totalidade dos princípios constitucionais ativos injetados dinamicamente em `guardian_json.sources.constitution.principles`.\n\n> **Diretriz Exclusiva de Grounding P03 (Defesa em 5 Camadas):** Qualquer eventual consulta externa neste workflow opera exclusivamente via sub-agente `vitalia-researcher` (`define_subagent` com `EnableWriteTools: true`), aguardando `GROUNDING_AUDIT.md`, status HTTP 200 e handoff reverso antes do parecer (override apenas mediante comando explícito e literal do usuário).\n\n---\n\n## Protocolo de Execução em 5 Passos (MANDATÓRIO)\n\n### Passo 1: Leitura do Contexto e Princípios Ativos\n1. Identifique o diretório da feature ativa em `session_context.active_feature` ou `.vitalia/feature.json`.\n2. Carregue os artefatos `tasks.md`, `spec.md` e `plan.md`.\n3. Inspecione dinamicamente todos os princípios constitucionais ativos em `guardian_json.sources.constitution.principles`.\n\n### Passo 2: Auditoria Adversarial Tarefa por Tarefa (Gatekeeper de Falsificação)\nPara cada tarefa em `tasks.md`, avalie a conformidade contra os princípios ativos:\n1. **Exigência de Modalidade e Cenário de Falsificação:**\n   - Toda tarefa de teste DEVE declarar sua modalidade (`[TEST:NEW]`, `[TEST:BUGFIX]`, `[TEST:REFACTOR]` ou `[TEST:MIGRATION]`) e descrever seu **Cenário de Falsificação** (qual comportamento de negócio real fará o teste falhar).\n   - Omissão de modalidade ou de Cenário de Falsificação → **VIOLAÇÃO CRÍTICA (`BLOCK`)**.\n2. **Veto Absoluto a Testes Rasos / Sintáticos:**\n   - Tarefas que proponham apenas verificar existência física de arquivos (`is_file()`) ou busca de strings sem execução comportamental → **VIOLAÇÃO CRÍTICA (`BLOCK`)**.\n3. **Preservação de Contratos e Comportamentos Estáveis:**\n   - Em migrações ou refatorações, verifique se há tarefas de teste dedicadas a assegurar que o contrato do consumidor e os comportamentos antigos foram preservados.\n\n### Passo 3: Emissão do Relatório Físico\nPersista o relatório em `specs/{feature}/Relatório de Inspeção - tasks.md`.\n\n### Passo 4: Portão HITL Soberano\nApós a auditoria, pause imediatamente a execução.\nSolicite a aprovação humana soberana do desenvolvedor no chat antes de liberar para `/vitalia-analyze` ou `/vitalia-spec-implement`.\n",
+    "schemas": [
+      "feature_metadata.schema.json"
+    ],
+    "yaml_sources": [
+      "constitution"
+    ],
+    "hardware_profile": "frontier"
+  },
+  "hooks": {
+    "after": [],
+    "before": [
+      "{{KIT_PYTHON}} {{VITALIA_KIT_DIR}}/src/hooks/scan_environment.py"
+    ]
+  },
+  "meta": {
+    "domain_gates": [],
+    "hardware_profile": "frontier",
+    "model_profile": "pro",
+    "version": "0.0.1"
+  },
+  "tools": {
+    "optional": [
+      "run_command",
+      "define_subagent",
+      "invoke_subagent"
+    ],
+    "required": [
+      "read_file",
+      "write_file"
+    ]
+  },
+  "transport": {
+    "preferred": "filesystem",
+    "session_shard": true
+  },
+  "guardian_json": {
+    "schema_version": "0.0.1",
+    "workflow": "task-verifier",
+    "timestamp": "05-12-2026 21:46:04(GMT-04:00)",
+    "sources": {
+      "constitution": {
+        "schema_type": "constitution",
+        "schema_version": "0.0.1",
+        "domain_index": {
+          "PURPOSE": [
+            "P00"
+          ],
+          "GOVERNANCE": [
+            "P01",
+            "P02",
+            "P05"
+          ],
+          "GROUNDING": [
+            "P03"
+          ],
+          "INFRASTRUCTURE": [
+            "P04",
+            "P16"
+          ],
+          "SECRETS": [
+            "P06"
+          ],
+          "PRIVACY_DATA_VAULT": [
+            "P07"
+          ],
+          "AGENT_SECURITY": [
+            "P08",
+            "P12",
+            "P13"
+          ],
+          "DIDACTIC_ENGINEERING": [
+            "P10"
+          ],
+          "HARDWARE_AGNOSTICISM": [
+            "P11"
+          ],
+          "OBSERVABILITY": [
+            "P15"
+          ]
+        },
+        "principles": {
+          "P00": {
+            "name": "Purpose Arbiter — Human Wellbeing First",
+            "domain": "PURPOSE",
+            "severity": "BLOCKING",
+            "rule": "Toda decisão técnica serve ao bem-estar de quem usa, de quem cuida e de quem constrói.",
+            "validator": "manual"
+          },
+          "P01": {
+            "name": "SDD Pipeline Inviolability",
+            "domain": "GOVERNANCE",
+            "severity": "BLOCKING",
+            "rule": "A implementação de código ocorre exclusivamente sobre tasks.md aprovado e auditado (specify -> plan -> tasks -> implement -> converge).",
+            "validator": "/vitalia-task-verifier"
+          },
+          "P02": {
+            "name": "User-Centric Validation & Impact Declaration",
+            "domain": "GOVERNANCE",
+            "severity": "WARNING",
+            "rule": "Toda proposta técnica declara o impacto ao usuário final (Multi-Tenancy, RBAC, Privacidade, Performance, Input Validation).",
+            "validator": "hooks/guardian_context.py"
+          },
+          "P03": {
+            "name": "External Verification Protocol (Grounding)",
+            "domain": "GROUNDING",
+            "severity": "WARNING",
+            "rule": "Toda citação externa exige confirmação HTTP 200, leitura integral e Rastro de Pesquisa auditável na Camada 3.",
+            "validator": "hooks/guardian_context.py"
+          },
+          "P04": {
+            "name": "Timestamp & GMT-04:00 Integrity",
+            "domain": "INFRASTRUCTURE",
+            "severity": "WARNING",
+            "rule": "Todo arquivo criado ou modificado contém cabeçalho Vitalia Kit v{VERSION} com fuso imutável America/Cuiaba (GMT-04:00): '# <arquivo> | Vitalia Kit v{VERSION} | DD-MM-YYYY HH:MM(GMT-04:00)' em código/config e 2 linhas em Markdown ('<!-- <arquivo> | Vitalia Kit v{VERSION} | DD-MM-YYYY HH:MM(GMT-04:00) -->' e '**<arquivo> | Vitalia Kit v{VERSION} | DD-MM-YYYY HH:MM(GMT-04:00)**').",
+            "validator": "maintenance/header_stamp.py"
+          },
+          "P05": {
+            "name": "Test-First Development & Behavioral Falsification Matrix (TDD Inviolável)",
+            "domain": "GOVERNANCE",
+            "severity": "BLOCKING",
+            "rule": "Nenhuma lógica produtiva ou contrato é alterado sem teste comportamental executável classificado na Matriz de 4 Modalidades ([TEST:NEW], [TEST:BUGFIX], [TEST:REFACTOR], [TEST:MIGRATION]) com Cenário de Falsificação.",
+            "validator": "/vitalia-judge"
+          },
+          "P06": {
+            "name": "Secrets Governance & Vault Storage",
+            "domain": "SECRETS",
+            "severity": "BLOCKING",
+            "rule": "Credenciais residem exclusivamente em .env protegidos ou cofres seguros; saídas e logs são sanitizados.",
+            "validator": "manual"
+          },
+          "P07": {
+            "name": "Privacy by Design & Data Vault",
+            "domain": "PRIVACY_DATA_VAULT",
+            "severity": "BLOCKING",
+            "rule": "Dados sensíveis criptografados em repouso, logs sanitizados e queries isoladas por tenant.",
+            "validator": "/vitalia-judge"
+          },
+          "P08": {
+            "name": "Smart Routing & Minimum Privilege per Agent",
+            "domain": "AGENT_SECURITY",
+            "severity": "INFO",
+            "rule": "Agentes operam sob menor privilégio (default-deny — OWASP LLM06:2025).",
+            "validator": "hooks/guardian_context.py"
+          },
+          "P10": {
+            "name": "Didactics-First & Automation as Guardian",
+            "domain": "DIDACTIC_ENGINEERING",
+            "severity": "WARNING",
+            "rule": "100% dos scripts Python implementam --help didático com exemplos.",
+            "validator": "/vitalia-judge"
+          },
+          "P11": {
+            "name": "Hardware-Agnostic LLM Routing, Data Contracts & Machine Identity",
+            "domain": "HARDWARE_AGNOSTICISM",
+            "severity": "BLOCKING",
+            "rule": "Modelos LLM via variáveis de ambiente; schemas em OpenAPI 3.0 limpo (sem $schema, title raiz ou additionalProperties: false); machine_id SHA256[:8].",
+            "validator": "manual"
+          },
+          "P12": {
+            "name": "Agent Security — Prompt Injection & Output Validation",
+            "domain": "AGENT_SECURITY",
+            "severity": "BLOCKING",
+            "rule": "Todo input é potencialmente malicioso (OWASP LLM01:2025); validar caminhos, schemas e evitar stack trace para o cliente.",
+            "validator": "/vitalia-judge"
+          },
+          "P13": {
+            "name": "API Safety Gate",
+            "domain": "AGENT_SECURITY",
+            "severity": "BLOCKING",
+            "rule": "Endpoints protegidos por autenticação, autorização por recurso, rate limiting e validação por schema.",
+            "validator": "/vitalia-task-verifier"
+          },
+          "P15": {
+            "name": "Observability & Structured Logging",
+            "domain": "OBSERVABILITY",
+            "severity": "WARNING",
+            "rule": "Structured logging obrigatório em serviços críticos e telemetria centralizada.",
+            "validator": "manual"
+          },
+          "P16": {
+            "name": "Artifact Integrity & Mermaid Defensive Programming",
+            "domain": "INFRASTRUCTURE",
+            "severity": "WARNING",
+            "rule": "Edições atômicas e íntegras; labels Mermaid protegidos com aspas duplas.",
+            "validator": "maintenance/header_stamp.py"
+          }
+        }
+      }
+    },
+    "phase_guardrails": {
+      "phase": "task-verifier",
+      "role": "Gatekeeper Adversarial de Profundidade e Falsificação (Red Team)",
+      "mandatory_checks": [
+        "Exigência estrita de enquadramento de modalidade ([TEST:NEW|BUGFIX|REFACTOR|MIGRATION]) e declaração explícita de Cenário de Falsificação Comportamental para 100% das tarefas de teste.",
+        "Aprovação exclusiva de tarefas de teste que exercitem execução comportamental real via subprocess ou chamadas funcionais, rejeitando verificações puramente sintáticas ou estáticas.",
+        "Verificar correspondência 1-a-1 com o Test Depth Agreement (TDA) e com a Matriz de Migração do plan.md.",
+        "Em Bugfixes ([TEST:BUGFIX]), exigir que a tarefa determine a falha comprovada do teste contra o código atual antes da correção.",
+        "Auditoria de Engenharia Didática: verificar se qualquer tarefa que crie ou modifique scripts Python/CLI inclui a opção --help detalhada com exemplos práticos de uso conforme princípio constitucional."
+      ]
+    },
+    "phase_profiles": {},
+    "active_domain_gates": [],
+    "session_context": {
+      "active_feature": "specs/001-sprint-cmc201",
+      "user_input": "specs/001-sprint-cmc201/tasks.md",
+      "handoff": {
+        "schema_type": "workflow_handoff",
+        "schema_version": "1.0.0",
+        "envelope": {
+          "handoff_id": "ba0ee5ea-da0a-4cf9-be8d-1b5aa1137454",
+          "created_at": "2026-12-05T21:12:25-04:00",
+          "ttl_seconds": 86400,
+          "source_workflow": "route",
+          "target_workflow": "architect",
+          "direction": "forward",
+          "machine_id": "72a556ad",
+          "status": "pending"
+        },
+        "intent": {
+          "intent_type": "route_dispatch",
+          "source_input": "Sprint CMC-201: MVP Frontend React/TS + Agentes no Vitalia Kit + RAG pgvector(768) com Ollama",
+          "normalized_summary": "specs/001-sprint-cmc201/research-brainstorming.md",
+          "confidence": 1.0,
+          "detected_domain": "architecture",
+          "feature_context": "specs/001-sprint-cmc201"
+        },
+        "session_snapshot": {
+          "active_feature": "specs/001-sprint-cmc201",
+          "machine_id": "72a556ad"
+        },
+        "routing": {
+          "confirmed_by_user": true,
+          "confirmation_timestamp": "2026-12-05T21:12:25-04:00",
+          "suggested_command": "/vitalia-architect",
+          "fallback_used": false
+        }
+      }
+    },
+    "env_summary": {
+      "status": "HEALTHY",
+      "project_root": "/home/andre/projetos/assistidos/test_concurso",
+      "kit_dir": "/home/andre/.vitalia-kit",
+      "kit_runtime": {
+        "kit_dir": "/home/andre/.vitalia-kit",
+        "python_bin": "/home/andre/.vitalia-kit/.venv/bin/python3",
+        "status": "HEALTHY"
+      },
+      "project_runtime": {
+        "project_root": "/home/andre/projetos/assistidos/test_concurso",
+        "has_venv": false,
+        "python_bin": null
+      },
+      "has_env": false,
+      "issues": [],
+      "context_cleanup": {
+        "total_files": 10,
+        "eligible_files": 0,
+        "eligible_bytes": 0,
+        "needs_cleanup": false
+      }
+    },
+    "context_decisions": [],
+    "context_learnings": [],
+    "schemas": {
+      "feature_metadata.schema.json": {
+        "type": "object",
+        "required": [
+          "feature_directory"
+        ],
+        "properties": {
+          "feature_directory": {
+            "type": "string"
+          },
+          "feature_numbering": {
+            "type": "string",
+            "enum": [
+              "sequential",
+              "timestamp"
+            ]
+          }
+        }
+      }
+    },
+    "estimated_tokens": 986,
+    "token_budget": 0
+  }
+}

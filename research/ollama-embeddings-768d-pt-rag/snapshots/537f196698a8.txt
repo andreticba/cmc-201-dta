@@ -1,0 +1,128 @@
+bge-m3
+GitHub
+189.3K
+Download
+Models
+Docs
+Pricing
+Sign in
+Download
+Models
+Docs
+Pricing
+Sign in
+bge-m3
+9.2M
+Downloads
+Updated
+2 years ago
+BGE-M3 is a new model from BAAI distinguished for its versatility in Multi-Functionality, Multi-Linguality, and Multi-Granularity.
+BGE-M3 is a new model from BAAI distinguished for its versatility in Multi-Functionality, Multi-Linguality, and Multi-Granularity.
+Cancel
+embedding
+567m
+CLI
+cURL
+Python
+JavaScript
+Documentation
+Documentation
+ollama pull bge-m3
+curl http://localhost:11434/api/embed \
+-d '{
+"model": "bge-m3",
+"input": "Why is the sky blue?"
+}'
+import
+ollama
+response = ollama.embed(
+model=
+'bge-m3'
+,
+input=
+'The sky is blue because of Rayleigh scattering'
+,
+)
+print
+(response.embeddings)
+import
+ollama
+from
+'ollama'
+const
+response =
+await
+ollama.embed({
+model:
+'bge-m3'
+,
+input:
+'The sky is blue because of Rayleigh scattering'
+,
+})
+console.log(response.embeddings)
+Models
+View all →
+Name
+3 models
+Size / Usage
+Context
+Input
+bge-m3:latest
+1.2GB · 8K context window · Text · 2 years ago
+bge-m3:latest
+1.2GB
+8K
+Text
+bge-m3:567m
+latest
+1.2GB · 8K context window · Text · 2 years ago
+bge-m3:567m
+latest
+1.2GB
+8K
+Text
+Readme
+BGE-M3 is based on the XLM-RoBERTa architecture and is distinguished for its versatility in Multi-Functionality, Multi-Linguality, and Multi-Granularity:
+Multi-Functionality: It can simultaneously perform the three common retrieval functionalities of embedding model: dense retrieval, multi-vector retrieval, and sparse retrieval.
+Multi-Linguality: It can support more than 100 working languages.
+Multi-Granularity: It is able to process inputs of different granularities, spanning from short sentences to long documents of up to 8192 tokens.
+Benchmarks from the open-source community
+@misc{bge-m3,
+title={BGE M3-Embedding: Multi-Lingual, Multi-Functionality, Multi-Granularity Text Embeddings Through Self-Knowledge Distillation},
+author={Jianlv Chen and Shitao Xiao and Peitian Zhang and Kun Luo and Defu Lian and Zheng Liu},
+year={2024},
+eprint={2402.03216},
+archivePrefix={arXiv},
+primaryClass={cs.CL}
+}
+Write
+Preview
+BGE-M3 is based on the XLM-RoBERTa architecture and is distinguished for its versatility in Multi-Functionality, Multi-Linguality, and Multi-Granularity:
+- Multi-Functionality: It can simultaneously perform the three common retrieval functionalities of embedding model: dense retrieval, multi-vector retrieval, and sparse retrieval.
+- Multi-Linguality: It can support more than 100 working languages.
+- Multi-Granularity: It is able to process inputs of different granularities, spanning from short sentences to long documents of up to 8192 tokens.
+**Benchmarks from the open-source community**
+![image.png](https://ollama.com/assets/library/bge-m3/17a9804b-f3da-4d09-bd18-90d4fe8900d3)
+```
+@misc{bge-m3,
+title={BGE M3-Embedding: Multi-Lingual, Multi-Functionality, Multi-Granularity Text Embeddings Through Self-Knowledge Distillation},
+author={Jianlv Chen and Shitao Xiao and Peitian Zhang and Kun Luo and Defu Lian and Zheng Liu},
+year={2024},
+eprint={2402.03216},
+archivePrefix={arXiv},
+primaryClass={cs.CL}
+}
+```
+Paste, drop or click to upload images (.png, .jpeg, .jpg, .svg, .gif)
+© 2026 Ollama
+Blog
+Docs
+GitHub
+Discord
+X (Twitter)
+Support
+Meetups
+Careers
+Privacy
+Terms

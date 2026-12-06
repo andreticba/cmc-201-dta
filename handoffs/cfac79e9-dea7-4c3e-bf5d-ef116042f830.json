@@ -1,0 +1,31 @@
+{
+  "schema_type": "workflow_handoff",
+  "schema_version": "1.0.0",
+  "envelope": {
+    "handoff_id": "cfac79e9-dea7-4c3e-bf5d-ef116042f830",
+    "created_at": "2026-12-05T20:55:03-04:00",
+    "ttl_seconds": 86400,
+    "source_workflow": "research",
+    "target_workflow": "parent",
+    "direction": "reverse",
+    "machine_id": "72a556ad",
+    "status": "pending"
+  },
+  "intent": {
+    "intent_type": "subagent_response",
+    "source_input": "Ollama embedding models 768 dimensions Portuguese multilingual RAG pgvector",
+    "normalized_summary": ".vitalia/memory/data_storage/research/ollama-embeddings-768d-pt-rag/GROUNDING_AUDIT.md",
+    "confidence": 1.0,
+    "detected_domain": "provedores_de_ia"
+  },
+  "session_snapshot": {
+    "active_feature": "",
+    "machine_id": "72a556ad"
+  },
+  "routing": {
+    "confirmed_by_user": true,
+    "confirmation_timestamp": "2026-12-05T20:55:03-04:00",
+    "suggested_command": "/vitalia-parent",
+    "fallback_used": false
+  }
+}

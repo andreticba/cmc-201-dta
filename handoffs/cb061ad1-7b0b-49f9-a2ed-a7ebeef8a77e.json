@@ -1,0 +1,32 @@
+{
+  "schema_type": "workflow_handoff",
+  "schema_version": "1.0.0",
+  "envelope": {
+    "handoff_id": "cb061ad1-7b0b-49f9-a2ed-a7ebeef8a77e",
+    "created_at": "2026-12-05T21:08:49-04:00",
+    "ttl_seconds": 86400,
+    "source_workflow": "brainstorming",
+    "target_workflow": "route",
+    "direction": "forward",
+    "machine_id": "72a556ad",
+    "status": "pending"
+  },
+  "intent": {
+    "intent_type": "brainstorming_to_route",
+    "source_input": "Adequação dos planos iniciais (docs/Concurso.md e Planejamento de Estudos.pdf) para o Vitalia Kit com MVP frontend React/TS e RAG PostgreSQL pgvector(768) + Ollama",
+    "normalized_summary": "specs/001-sprint-cmc201/research-brainstorming.md",
+    "confidence": 1.0,
+    "detected_domain": "web_frameworks,python_packages,provedores_de_ia",
+    "feature_context": "specs/001-sprint-cmc201"
+  },
+  "session_snapshot": {
+    "active_feature": "specs/001-sprint-cmc201",
+    "machine_id": "72a556ad"
+  },
+  "routing": {
+    "confirmed_by_user": true,
+    "confirmation_timestamp": "2026-12-05T21:08:49-04:00",
+    "suggested_command": "/vitalia-route",
+    "fallback_used": false
+  }
+}

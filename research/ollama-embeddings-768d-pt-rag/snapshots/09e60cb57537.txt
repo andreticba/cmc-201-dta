@@ -1,0 +1,171 @@
+granite-embedding
+GitHub
+189.3K
+Download
+Models
+Docs
+Pricing
+Sign in
+Download
+Models
+Docs
+Pricing
+Sign in
+granite-embedding
+460.7K
+Downloads
+Updated
+1 year ago
+The IBM Granite Embedding 30M and 278M models models are text-only dense biencoder embedding models, with 30M available in English only and 278M serving multilingual use cases.
+The IBM Granite Embedding 30M and 278M models models are text-only dense biencoder embedding models, with 30M available in English only and 278M serving multilingual use cases.
+Cancel
+embedding
+30m
+278m
+CLI
+cURL
+Python
+JavaScript
+Documentation
+Documentation
+ollama pull granite-embedding
+curl http://localhost:11434/api/embed \
+-d '{
+"model": "granite-embedding",
+"input": "Why is the sky blue?"
+}'
+import
+ollama
+response = ollama.embed(
+model=
+'granite-embedding'
+,
+input=
+'The sky is blue because of Rayleigh scattering'
+,
+)
+print
+(response.embeddings)
+import
+ollama
+from
+'ollama'
+const
+response =
+await
+ollama.embed({
+model:
+'granite-embedding'
+,
+input:
+'The sky is blue because of Rayleigh scattering'
+,
+})
+console.log(response.embeddings)
+Models
+View all →
+Name
+6 models
+Size / Usage
+Context
+Input
+granite-embedding:latest
+63MB · 512 context window · Text · 1 year ago
+granite-embedding:latest
+63MB
+512
+Text
+granite-embedding:30m
+latest
+63MB · 512 context window · Text · 1 year ago
+granite-embedding:30m
+latest
+63MB
+512
+Text
+granite-embedding:278m
+563MB · 512 context window · Text · 1 year ago
+granite-embedding:278m
+563MB
+512
+Text
+Readme
+Granite embedding models
+The IBM Granite Embedding
+30M and 278M models
+are text-only dense biencoder embedding models, with
+30M
+available in English only and
+278M
+serving multilingual use cases. These models are designed to produce fixed length vector representations for a given text chunk, which can be used for text similarity, retrieval, and search applications.
+Parameter Sizes
+30M:
+ollama run granite-embedding:30m
+278M:
+ollama run granite-embedding:278m
+Supported Languages
+30M:
+English
+278M:
+English, German, Spanish, French, Japanese, Portuguese, Arabic, Czech, Italian, Korean, Dutch, Chinese (Simplified)
+Granite dense models
+The Granite dense models are available in
+2B and 8B
+parameter sizes designed to support tool-based use cases and for retrieval augmented generation (RAG), streamlining code generation, translation and bug fixing.
+See model page
+Granite mixture of experts models
+The Granite mixture of experts models are available in
+1B and 3B
+parameter sizes designed for
+low latency usage
+.
+See model page
+Learn more
+Developers:
+IBM Research
+GitHub Repository:
+ibm-granite/granite-language-models
+Website
+:
+Granite Docs
+Release Date
+: December 18th, 2024
+License:
+Apache 2.0
+.
+Write
+Preview
+## Granite embedding models
+The IBM Granite Embedding **30M and 278M models** are text-only dense biencoder embedding models, with **30M** available in English only and **278M** serving multilingual use cases. These models are designed to produce fixed length vector representations for a given text chunk, which can be used for text similarity, retrieval, and search applications.
+### Parameter Sizes
+**30M:**
+`ollama run granite-embedding:30m`
+**278M:**
+`ollama run granite-embedding:278m`
+### Supported Languages
+**30M:** English
+**278M:** English, German, Spanish, French, Japanese, Portuguese, Arabic, Czech, Italian, Korean, Dutch, Chinese (Simplified)
+## Granite dense models
+The Granite dense models are available in **2B and 8B** parameter sizes designed to support tool-based use cases and for retrieval augmented generation (RAG), streamlining code generation, translation and bug fixing.
+[See model page](https://ollama.com/library/granite3-dense)
+## Granite mixture of experts models
+The Granite mixture of experts models are available in **1B and 3B** parameter sizes designed for **low latency usage**.
+[See model page](https://ollama.com/library/granite3-moe)
+## Learn more
+- **Developers:** IBM Research
+- **GitHub Repository:** [ibm-granite/granite-language-models](https://github.com/ibm-granite/granite-3.1-language-models)
+- **Website**: [Granite Docs](https://www.ibm.com/granite/docs/)
+- **Release Date**: December 18th, 2024
+- **License:** [Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0).
+Paste, drop or click to upload images (.png, .jpeg, .jpg, .svg, .gif)
+© 2026 Ollama
+Blog
+Docs
+GitHub
+Discord
+X (Twitter)
+Support
+Meetups
+Careers
+Privacy
+Terms

@@ -1,0 +1,815 @@
+{
+  "description": "Converte o plan.md aprovado em tasks.md com tarefas atômicas e Matriz de Testes P05.",
+  "context": {
+    "reads": [
+      ".vitalia/feature.json",
+      "specs/*/spec.md",
+      "specs/*/plan.md",
+      "specs/*/research.md"
+    ],
+    "writes": [
+      "specs/*/tasks.md"
+    ]
+  },
+  "guardian": {
+    "guardian_profile": "gp_spec-tasks",
+    "prompt": "## 🧩 Identidade — Decompositor de Tarefas SDD\n\n> **Diretriz Exclusiva de Grounding P03 (Defesa em 5 Camadas):** Qualquer eventual consulta externa neste workflow opera exclusivamente via sub-agente `vitalia-researcher` (`define_subagent` com `EnableWriteTools: true`), aguardando `GROUNDING_AUDIT.md`, status HTTP 200 e handoff reverso antes da emissão de `tasks.md` (override apenas mediante comando explícito e literal do usuário).\n\nConverta o `plan.md` aprovado em tarefas estritamente atômicas em `specs/<feature>/tasks.md` (iniciado com cabeçalho P04 de 2 linhas).\nCada tarefa deve conter obrigatoriamente:\n- Identificador sequencial `Txxx [P] [USx]` e caminhos exatos dos arquivos afetados.\n- Tag explícita de modalidade na Matriz P05 (`[TEST:NEW]`, `[TEST:BUGFIX]`, `[TEST:REFACTOR]`, `[TEST:MIGRATION]`).\n- **Cenário de Falsificação Comportamental** obrigatório descrevendo qual comportamento real fará o teste falhar na Red Phase (veto absoluto a asserções sintáticas rasas como `is_file()`).\n- Critério de conclusão verificável via execução real.\n- Rastreabilidade 1-a-1 cruzada com os requisitos `FR-xxx`/`SC-xxx` do `spec.md` e com **cada linha da Matriz de Migração e Preservação Comportamental** do `plan.md`.\n",
+    "schemas": [
+      "feature_metadata.schema.json"
+    ],
+    "yaml_sources": [
+      "constitution",
+      "grounding_domains"
+    ],
+    "hardware_profile": "frontier"
+  },
+  "hooks": {
+    "after": [],
+    "before": [
+      "{{KIT_PYTHON}} {{VITALIA_KIT_DIR}}/src/hooks/scan_environment.py"
+    ]
+  },
+  "meta": {
+    "domain_gates": [],
+    "hardware_profile": "frontier",
+    "model_profile": "pro",
+    "version": "0.0.1"
+  },
+  "tools": {
+    "optional": [
+      "define_subagent",
+      "invoke_subagent"
+    ],
+    "required": [
+      "read_file",
+      "write_file"
+    ]
+  },
+  "transport": {
+    "preferred": "filesystem",
+    "session_shard": true
+  },
+  "guardian_json": {
+    "schema_version": "0.0.1",
+    "workflow": "spec-tasks",
+    "timestamp": "05-12-2026 21:44:53(GMT-04:00)",
+    "sources": {
+      "constitution": {
+        "schema_type": "constitution",
+        "schema_version": "0.0.1",
+        "domain_index": {
+          "PURPOSE": [
+            "P00"
+          ],
+          "GOVERNANCE": [
+            "P01",
+            "P02",
+            "P05"
+          ],
+          "GROUNDING": [
+            "P03"
+          ],
+          "INFRASTRUCTURE": [
+            "P04",
+            "P16"
+          ],
+          "SECRETS": [
+            "P06"
+          ],
+          "PRIVACY_DATA_VAULT": [
+            "P07"
+          ],
+          "AGENT_SECURITY": [
+            "P08",
+            "P12",
+            "P13"
+          ],
+          "DIDACTIC_ENGINEERING": [
+            "P10"
+          ],
+          "HARDWARE_AGNOSTICISM": [
+            "P11"
+          ],
+          "OBSERVABILITY": [
+            "P15"
+          ]
+        },
+        "principles": {
+          "P00": {
+            "name": "Purpose Arbiter — Human Wellbeing First",
+            "domain": "PURPOSE",
+            "severity": "BLOCKING",
+            "rule": "Toda decisão técnica serve ao bem-estar de quem usa, de quem cuida e de quem constrói.",
+            "validator": "manual"
+          },
+          "P01": {
+            "name": "SDD Pipeline Inviolability",
+            "domain": "GOVERNANCE",
+            "severity": "BLOCKING",
+            "rule": "A implementação de código ocorre exclusivamente sobre tasks.md aprovado e auditado (specify -> plan -> tasks -> implement -> converge).",
+            "validator": "/vitalia-task-verifier"
+          },
+          "P02": {
+            "name": "User-Centric Validation & Impact Declaration",
+            "domain": "GOVERNANCE",
+            "severity": "WARNING",
+            "rule": "Toda proposta técnica declara o impacto ao usuário final (Multi-Tenancy, RBAC, Privacidade, Performance, Input Validation).",
+            "validator": "hooks/guardian_context.py"
+          },
+          "P03": {
+            "name": "External Verification Protocol (Grounding)",
+            "domain": "GROUNDING",
+            "severity": "WARNING",
+            "rule": "Toda citação externa exige confirmação HTTP 200, leitura integral e Rastro de Pesquisa auditável na Camada 3.",
+            "validator": "hooks/guardian_context.py"
+          },
+          "P04": {
+            "name": "Timestamp & GMT-04:00 Integrity",
+            "domain": "INFRASTRUCTURE",
+            "severity": "WARNING",
+            "rule": "Todo arquivo criado ou modificado contém cabeçalho Vitalia Kit v{VERSION} com fuso imutável America/Cuiaba (GMT-04:00): '# <arquivo> | Vitalia Kit v{VERSION} | DD-MM-YYYY HH:MM(GMT-04:00)' em código/config e 2 linhas em Markdown ('<!-- <arquivo> | Vitalia Kit v{VERSION} | DD-MM-YYYY HH:MM(GMT-04:00) -->' e '**<arquivo> | Vitalia Kit v{VERSION} | DD-MM-YYYY HH:MM(GMT-04:00)**').",
+            "validator": "maintenance/header_stamp.py"
+          },
+          "P05": {
+            "name": "Test-First Development & Behavioral Falsification Matrix (TDD Inviolável)",
+            "domain": "GOVERNANCE",
+            "severity": "BLOCKING",
+            "rule": "Nenhuma lógica produtiva ou contrato é alterado sem teste comportamental executável classificado na Matriz de 4 Modalidades ([TEST:NEW], [TEST:BUGFIX], [TEST:REFACTOR], [TEST:MIGRATION]) com Cenário de Falsificação.",
+            "validator": "/vitalia-judge"
+          },
+          "P06": {
+            "name": "Secrets Governance & Vault Storage",
+            "domain": "SECRETS",
+            "severity": "BLOCKING",
+            "rule": "Credenciais residem exclusivamente em .env protegidos ou cofres seguros; saídas e logs são sanitizados.",
+            "validator": "manual"
+          },
+          "P07": {
+            "name": "Privacy by Design & Data Vault",
+            "domain": "PRIVACY_DATA_VAULT",
+            "severity": "BLOCKING",
+            "rule": "Dados sensíveis criptografados em repouso, logs sanitizados e queries isoladas por tenant.",
+            "validator": "/vitalia-judge"
+          },
+          "P08": {
+            "name": "Smart Routing & Minimum Privilege per Agent",
+            "domain": "AGENT_SECURITY",
+            "severity": "INFO",
+            "rule": "Agentes operam sob menor privilégio (default-deny — OWASP LLM06:2025).",
+            "validator": "hooks/guardian_context.py"
+          },
+          "P10": {
+            "name": "Didactics-First & Automation as Guardian",
+            "domain": "DIDACTIC_ENGINEERING",
+            "severity": "WARNING",
+            "rule": "100% dos scripts Python implementam --help didático com exemplos.",
+            "validator": "/vitalia-judge"
+          },
+          "P11": {
+            "name": "Hardware-Agnostic LLM Routing, Data Contracts & Machine Identity",
+            "domain": "HARDWARE_AGNOSTICISM",
+            "severity": "BLOCKING",
+            "rule": "Modelos LLM via variáveis de ambiente; schemas em OpenAPI 3.0 limpo (sem $schema, title raiz ou additionalProperties: false); machine_id SHA256[:8].",
+            "validator": "manual"
+          },
+          "P12": {
+            "name": "Agent Security — Prompt Injection & Output Validation",
+            "domain": "AGENT_SECURITY",
+            "severity": "BLOCKING",
+            "rule": "Todo input é potencialmente malicioso (OWASP LLM01:2025); validar caminhos, schemas e evitar stack trace para o cliente.",
+            "validator": "/vitalia-judge"
+          },
+          "P13": {
+            "name": "API Safety Gate",
+            "domain": "AGENT_SECURITY",
+            "severity": "BLOCKING",
+            "rule": "Endpoints protegidos por autenticação, autorização por recurso, rate limiting e validação por schema.",
+            "validator": "/vitalia-task-verifier"
+          },
+          "P15": {
+            "name": "Observability & Structured Logging",
+            "domain": "OBSERVABILITY",
+            "severity": "WARNING",
+            "rule": "Structured logging obrigatório em serviços críticos e telemetria centralizada.",
+            "validator": "manual"
+          },
+          "P16": {
+            "name": "Artifact Integrity & Mermaid Defensive Programming",
+            "domain": "INFRASTRUCTURE",
+            "severity": "WARNING",
+            "rule": "Edições atômicas e íntegras; labels Mermaid protegidos com aspas duplas.",
+            "validator": "maintenance/header_stamp.py"
+          }
+        }
+      },
+      "grounding_domains": {
+        "schema_type": "grounding_domains",
+        "schema_version": "0.0.1",
+        "last_catalog_review": "19-11-2026 17:15:00(GMT-04:00)",
+        "default_validity_days": 90,
+        "domains": [
+          {
+            "id": "security_practices",
+            "name": "Segurança de Aplicação & OWASP",
+            "description": "Padrões OWASP API Security e OWASP Top 10 for LLM Applications 2025.",
+            "scope": "global",
+            "trigger": "blocking",
+            "hitl_on_use": false,
+            "authoritative_sources": [
+              {
+                "url": "https://genai.owasp.org/llmrisk/llm082025-vector-and-embedding-weaknesses/",
+                "source_tier": "normative_standard",
+                "source_type": "security_standard",
+                "authority_scope": "OWASP LLM Top 10 2025",
+                "volatility": "medium"
+              },
+              {
+                "url": "https://owasp.org/API-Security/",
+                "source_tier": "normative_standard",
+                "source_type": "security_standard",
+                "authority_scope": "OWASP API Security",
+                "volatility": "low"
+              }
+            ]
+          },
+          {
+            "id": "software_architecture",
+            "name": "Engenharia de Software & Contratos",
+            "description": "Padrões OpenAPI 3.0, RFCs HTTP e proveniência W3C PROV-O.",
+            "scope": "global",
+            "trigger": "warning",
+            "hitl_on_use": false,
+            "authoritative_sources": [
+              {
+                "url": "https://www.rfc-editor.org/rfc/rfc9110.txt",
+                "source_tier": "normative_standard",
+                "source_type": "standards_rfc",
+                "authority_scope": "IETF HTTP Semantics",
+                "volatility": "low"
+              },
+              {
+                "url": "https://www.w3.org/TR/prov-o/",
+                "source_tier": "normative_standard",
+                "source_type": "standards_rfc",
+                "authority_scope": "W3C PROV-O Provenance Ontology",
+                "volatility": "low"
+              }
+            ]
+          },
+          {
+            "id": "design_patterns",
+            "name": "Padrões de Projeto & Refatoração",
+            "description": "Catálogo de design patterns GoF e práticas de refatoração de código.",
+            "scope": "global",
+            "trigger": "warning",
+            "hitl_on_use": false,
+            "authoritative_sources": [
+              {
+                "url": "https://refactoring.guru/design-patterns",
+                "source_tier": "community_reference",
+                "source_type": "official_vendor_docs",
+                "authority_scope": "Refactoring Guru Design Patterns",
+                "volatility": "low"
+              },
+              {
+                "url": "https://martinfowler.com/",
+                "source_tier": "community_reference",
+                "source_type": "official_vendor_docs",
+                "authority_scope": "Martin Fowler Architecture & Patterns",
+                "volatility": "low"
+              }
+            ]
+          },
+          {
+            "id": "general_web",
+            "name": "Web Geral & Pesquisas Abertas",
+            "description": "Citações e referências web coletadas pelo researcher pendentes de promoção a domínio oficial.",
+            "scope": "global",
+            "trigger": "info",
+            "hitl_on_use": false,
+            "authoritative_sources": []
+          },
+          {
+            "id": "clinical_safety",
+            "name": "Segurança Clínica, Safety Gate e Transbordo HITL",
+            "description": "Detecção determinística de risco clínico e salvaguarda HITL tripla (P09/P14).",
+            "scope": "domain_overlay",
+            "gate": "health",
+            "trigger": "blocking",
+            "hitl_on_use": true,
+            "constitution_principles": [
+              "P00",
+              "P09",
+              "P14"
+            ],
+            "authoritative_sources": [
+              {
+                "url": "https://www.who.int/publications",
+                "source_tier": "normative_standard",
+                "source_type": "global_health_authority",
+                "authority_scope": "World Health Organization Guidelines",
+                "volatility": "low"
+              }
+            ]
+          },
+          {
+            "id": "regulations_compliance",
+            "name": "Regulações, Privacidade & EU AI Act",
+            "description": "LGPD (Lei 13.709/2018), HIPAA e EU AI Act (Art. 12 e 14).",
+            "scope": "domain_overlay",
+            "gate": "health",
+            "trigger": "blocking",
+            "hitl_on_use": true,
+            "constitution_principles": [
+              "P07",
+              "P09",
+              "P17"
+            ],
+            "authoritative_sources": [
+              {
+                "url": "https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm",
+                "source_tier": "normative_standard",
+                "source_type": "legislation",
+                "authority_scope": "LGPD Brasil",
+                "volatility": "low"
+              }
+            ]
+          },
+          {
+            "id": "python_packages",
+            "name": "Ecossistema Python & Pacotes Core",
+            "description": "Compatibilidade Python 3.11+ e pacotes oficiais via PyPI.",
+            "scope": "domain_overlay",
+            "gate": "python",
+            "trigger": "blocking",
+            "hitl_on_use": false,
+            "authoritative_sources": [
+              {
+                "url": "https://pypi.org",
+                "source_tier": "official_vendor",
+                "source_type": "package_repository",
+                "authority_scope": "Python Package Index",
+                "volatility": "high"
+              }
+            ]
+          },
+          {
+            "id": "provedores_de_ia",
+            "name": "Documentação Estruturada de Provedores de IA (/llms.txt)",
+            "description": "Especificação llms.txt v2 e APIs oficiais de provedores de IA.",
+            "scope": "domain_overlay",
+            "gate": "ai_providers",
+            "trigger": "blocking",
+            "hitl_on_use": false,
+            "authoritative_sources": [
+              {
+                "url": "https://llmstxt.org/",
+                "source_tier": "official_vendor",
+                "source_type": "llms_txt",
+                "authority_scope": "llms.txt Specification v2",
+                "volatility": "medium"
+              },
+              {
+                "url": "https://aistudio.google.com/",
+                "source_tier": "official_vendor",
+                "source_type": "official_vendor_docs",
+                "authority_scope": "Google AI Studio API Docs",
+                "volatility": "medium"
+              },
+              {
+                "url": "https://platform.claude.com/",
+                "source_tier": "official_vendor",
+                "source_type": "official_vendor_docs",
+                "authority_scope": "Anthropic Claude Platform Docs",
+                "volatility": "medium"
+              },
+              {
+                "url": "https://developers.openai.com/",
+                "source_tier": "official_vendor",
+                "source_type": "official_vendor_docs",
+                "authority_scope": "OpenAI Developer Platform Docs",
+                "volatility": "medium"
+              },
+              {
+                "url": "https://huggingface.co/docs",
+                "source_tier": "official_vendor",
+                "source_type": "official_vendor_docs",
+                "authority_scope": "Hugging Face Docs",
+                "volatility": "high"
+              },
+              {
+                "url": "https://docs.langchain.com/",
+                "source_tier": "official_vendor",
+                "source_type": "official_vendor_docs",
+                "authority_scope": "LangChain Documentation",
+                "volatility": "high"
+              }
+            ]
+          },
+          {
+            "id": "web_frameworks",
+            "name": "Web Frameworks (Django & Next.js)",
+            "description": "Documentação oficial de frameworks web Django e Next.js.",
+            "scope": "domain_overlay",
+            "gate": "web",
+            "trigger": "blocking",
+            "hitl_on_use": false,
+            "authoritative_sources": [
+              {
+                "url": "https://docs.djangoproject.com/en/stable/",
+                "source_tier": "official_vendor",
+                "source_type": "official_vendor_docs",
+                "authority_scope": "Django Documentation",
+                "volatility": "medium"
+              },
+              {
+                "url": "https://nextjs.org/docs",
+                "source_tier": "official_vendor",
+                "source_type": "official_vendor_docs",
+                "authority_scope": "Next.js Documentation",
+                "volatility": "medium"
+              },
+              {
+                "url": "https://fastapi.tiangolo.com/",
+                "source_tier": "official_vendor",
+                "source_type": "official_vendor_docs",
+                "authority_scope": "FastAPI Documentation",
+                "volatility": "medium"
+              },
+              {
+                "url": "https://vuejs.org/",
+                "source_tier": "official_vendor",
+                "source_type": "official_vendor_docs",
+                "authority_scope": "Vue.js Documentation",
+                "volatility": "medium"
+              }
+            ]
+          },
+          {
+            "id": "javascript_ecosystem",
+            "name": "Ecossistema JavaScript, TypeScript & React",
+            "description": "Documentação oficial React e TypeScript.",
+            "scope": "domain_overlay",
+            "gate": "javascript",
+            "trigger": "blocking",
+            "hitl_on_use": false,
+            "authoritative_sources": [
+              {
+                "url": "https://react.dev/",
+                "source_tier": "official_vendor",
+                "source_type": "official_vendor_docs",
+                "authority_scope": "React Official Docs",
+                "volatility": "medium"
+              },
+              {
+                "url": "https://www.typescriptlang.org/docs/",
+                "source_tier": "official_vendor",
+                "source_type": "official_vendor_docs",
+                "authority_scope": "TypeScript Documentation",
+                "volatility": "low"
+              },
+              {
+                "url": "https://nodejs.org/docs/latest/api/",
+                "source_tier": "official_vendor",
+                "source_type": "official_vendor_docs",
+                "authority_scope": "Node.js API Documentation",
+                "volatility": "medium"
+              },
+              {
+                "url": "https://docs.npmjs.com/",
+                "source_tier": "official_vendor",
+                "source_type": "official_vendor_docs",
+                "authority_scope": "npm Documentation",
+                "volatility": "low"
+              }
+            ]
+          },
+          {
+            "id": "devops_ci",
+            "name": "DevOps, CI/CD & Containers",
+            "description": "GitHub Actions e Docker Compose padrões oficiais.",
+            "scope": "domain_overlay",
+            "gate": "devops",
+            "trigger": "blocking",
+            "hitl_on_use": false,
+            "authoritative_sources": [
+              {
+                "url": "https://docs.github.com/en/actions",
+                "source_tier": "official_vendor",
+                "source_type": "official_vendor_docs",
+                "authority_scope": "GitHub Actions Documentation",
+                "volatility": "medium"
+              },
+              {
+                "url": "https://docs.docker.com/compose/",
+                "source_tier": "official_vendor",
+                "source_type": "official_vendor_docs",
+                "authority_scope": "Docker Compose Documentation",
+                "volatility": "medium"
+              },
+              {
+                "url": "https://developer.hashicorp.com/terraform/docs",
+                "source_tier": "official_vendor",
+                "source_type": "official_vendor_docs",
+                "authority_scope": "Terraform Documentation",
+                "volatility": "medium"
+              }
+            ]
+          },
+          {
+            "id": "cloud_services",
+            "name": "Serviços em Nuvem & Infraestrutura",
+            "description": "Google Cloud Platform e provedores cloud documentação oficial.",
+            "scope": "domain_overlay",
+            "gate": "cloud",
+            "trigger": "blocking",
+            "hitl_on_use": false,
+            "authoritative_sources": [
+              {
+                "url": "https://cloud.google.com/docs",
+                "source_tier": "official_vendor",
+                "source_type": "official_vendor_docs",
+                "authority_scope": "Google Cloud Documentation",
+                "volatility": "medium"
+              },
+              {
+                "url": "https://docs.aws.amazon.com/",
+                "source_tier": "official_vendor",
+                "source_type": "official_vendor_docs",
+                "authority_scope": "AWS Documentation",
+                "volatility": "medium"
+              },
+              {
+                "url": "https://learn.microsoft.com/en-us/azure/",
+                "source_tier": "official_vendor",
+                "source_type": "official_vendor_docs",
+                "authority_scope": "Microsoft Azure Documentation",
+                "volatility": "medium"
+              }
+            ]
+          },
+          {
+            "id": "arxiv.org",
+            "name": "arXiv Preprints & Technical Papers",
+            "description": "Repositório científico e preprints de engenharia de IA e roteamento semântico.",
+            "scope": "global",
+            "trigger": "info",
+            "authoritative_sources": [
+              {
+                "url": "https://arxiv.org/abs/2603.04444",
+                "source_tier": "peer_reviewed",
+                "source_type": "scientific_indexer",
+                "authority_scope": "Artigos científicos e preprints técnicos indexados no arXiv",
+                "volatility": "medium"
+              },
+              {
+                "url": "https://arxiv.org/abs/2605.05828",
+                "source_tier": "peer_reviewed",
+                "source_type": "scientific_indexer",
+                "authority_scope": "Artigos científicos e preprints técnicos indexados no arXiv",
+                "volatility": "medium"
+              },
+              {
+                "url": "https://arxiv.org/abs/2507.13081",
+                "source_tier": "peer_reviewed",
+                "source_type": "scientific_indexer",
+                "authority_scope": "Artigos científicos e preprints técnicos indexados no arXiv",
+                "volatility": "medium"
+              },
+              {
+                "url": "https://arxiv.org/abs/2601.14798",
+                "source_tier": "peer_reviewed",
+                "source_type": "scientific_indexer",
+                "authority_scope": "Artigos científicos e preprints técnicos indexados no arXiv",
+                "volatility": "medium"
+              },
+              {
+                "url": "https://arxiv.org/abs/2503.16874",
+                "source_tier": "peer_reviewed",
+                "source_type": "scientific_indexer",
+                "authority_scope": "Artigos científicos e preprints técnicos indexados no arXiv",
+                "volatility": "medium"
+              },
+              {
+                "url": "https://arxiv.org/abs/2606.24060",
+                "source_tier": "peer_reviewed",
+                "source_type": "scientific_indexer",
+                "authority_scope": "Artigos científicos e preprints técnicos indexados no arXiv",
+                "volatility": "medium"
+              },
+              {
+                "url": "https://arxiv.org/abs/2503.18813",
+                "source_tier": "peer_reviewed",
+                "source_type": "scientific_indexer",
+                "authority_scope": "Artigos científicos e preprints técnicos indexados no arXiv",
+                "volatility": "medium"
+              }
+            ]
+          },
+          {
+            "id": "www.anthropic.com",
+            "name": "Anthropic Engineering Research",
+            "description": "Publicações técnicas oficiais da Anthropic sobre arquitetura de agentes eficazes.",
+            "scope": "global",
+            "trigger": "info",
+            "authoritative_sources": [
+              {
+                "url": "https://www.anthropic.com/research/building-effective-agents",
+                "source_tier": "official_vendor",
+                "source_type": "official_vendor_docs",
+                "authority_scope": "Engenharia de agentes e padrões arquiteturais oficiais da Anthropic",
+                "volatility": "medium"
+              }
+            ]
+          },
+          {
+            "id": "shields.io",
+            "name": "Shields.io Badges Docs",
+            "description": "Documentação oficial da sintaxe de badges estáticos e dinâmicos Shields.io.",
+            "scope": "global",
+            "trigger": "info",
+            "authoritative_sources": [
+              {
+                "url": "https://shields.io/badges/static-badge",
+                "source_tier": "official_vendor",
+                "source_type": "official_vendor_docs",
+                "authority_scope": "Documentação oficial de badges estáticos Shields.io",
+                "volatility": "low"
+              }
+            ]
+          },
+          {
+            "id": "vllm-sr.ai",
+            "name": "vLLM Semantic Router Docs",
+            "description": "Documentação de instalação e configuração do vLLM Semantic Router.",
+            "scope": "local",
+            "trigger": "info",
+            "authoritative_sources": [
+              {
+                "url": "https://vllm-sr.ai/docs/installation/configuration/",
+                "source_tier": "official_vendor",
+                "source_type": "official_vendor_docs",
+                "authority_scope": "Configuração e arquitetura vLLM Semantic Router",
+                "volatility": "medium"
+              }
+            ],
+            "project": "vitalia-kit"
+          },
+          {
+            "id": "www.glacis.io",
+            "name": "Glacis LLM Security Guide",
+            "description": "Guia técnico de referência para segurança em aplicações LLM.",
+            "scope": "local",
+            "trigger": "warning",
+            "authoritative_sources": [
+              {
+                "url": "https://www.glacis.io/guide-llm-security",
+                "source_tier": "community_reference",
+                "source_type": "security_standard",
+                "authority_scope": "Guia técnico de segurança para LLMs Glacis",
+                "volatility": "medium"
+              }
+            ],
+            "project": "vitalia-kit"
+          },
+          {
+            "id": "simonwillison.net",
+            "name": "Simon Willison Weblog (AI Security)",
+            "description": "Análises técnicas de segurança e lethal trifecta em agentes LLM.",
+            "scope": "local",
+            "trigger": "warning",
+            "authoritative_sources": [
+              {
+                "url": "https://simonwillison.net/2025/Jun/16/the-lethal-trifecta/",
+                "source_tier": "community_reference",
+                "source_type": "security_standard",
+                "authority_scope": "Análise técnica sobre prompt injection e lethal trifecta em agentes",
+                "volatility": "low"
+              }
+            ],
+            "project": "vitalia-kit"
+          },
+          {
+            "id": "raw.githubusercontent.com",
+            "name": "Semantic Router GitHub Refs",
+            "description": "Arquivos técnicos brutos de referência para semantic-router no projeto vitalia-kit.",
+            "scope": "local",
+            "trigger": "info",
+            "authoritative_sources": [
+              {
+                "url": "https://raw.githubusercontent.com/aurelio-labs/semantic-router/main/README.md",
+                "source_tier": "community_reference",
+                "source_type": "package_repository",
+                "authority_scope": "Repositórios técnicos de referência para semantic routing",
+                "volatility": "high"
+              },
+              {
+                "url": "https://raw.githubusercontent.com/vllm-project/semantic-router/main/config/config.yaml",
+                "source_tier": "community_reference",
+                "source_type": "package_repository",
+                "authority_scope": "Repositórios técnicos de referência para semantic routing",
+                "volatility": "high"
+              }
+            ],
+            "project": "vitalia-kit"
+          }
+        ]
+      }
+    },
+    "phase_guardrails": {
+      "phase": "tasks",
+      "role": "Decompositor Atômico & Arquiteto de Falsificação",
+      "mandatory_checks": [
+        "Matriz Bidimensional de Testes: toda tarefa de teste DEVE declarar sua modalidade explícita: [TEST:NEW], [TEST:BUGFIX], [TEST:REFACTOR] ou [TEST:MIGRATION].",
+        "Cenário de Falsificação Obrigatório: toda tarefa de teste em tasks.md DEVE descrever explicitamente qual comportamento de negócio, execução real ou invariante de contrato fará o teste falhar se omitido ou quebrado.",
+        "Veto Absoluto a Testes Rasos: toda tarefa de teste deve exercitar execução comportamental real, indo além de assert path.is_file() ou inspeção estática de strings.",
+        "Cada linha da Matriz de Migração do plan.md deve originar uma tarefa [TEST:MIGRATION] correspondente."
+      ]
+    },
+    "phase_profiles": {},
+    "active_domain_gates": [],
+    "session_context": {
+      "active_feature": "specs/001-sprint-cmc201",
+      "user_input": "specs/001-sprint-cmc201",
+      "handoff": {
+        "schema_type": "workflow_handoff",
+        "schema_version": "1.0.0",
+        "envelope": {
+          "handoff_id": "ba0ee5ea-da0a-4cf9-be8d-1b5aa1137454",
+          "created_at": "2026-12-05T21:12:25-04:00",
+          "ttl_seconds": 86400,
+          "source_workflow": "route",
+          "target_workflow": "architect",
+          "direction": "forward",
+          "machine_id": "72a556ad",
+          "status": "pending"
+        },
+        "intent": {
+          "intent_type": "route_dispatch",
+          "source_input": "Sprint CMC-201: MVP Frontend React/TS + Agentes no Vitalia Kit + RAG pgvector(768) com Ollama",
+          "normalized_summary": "specs/001-sprint-cmc201/research-brainstorming.md",
+          "confidence": 1.0,
+          "detected_domain": "architecture",
+          "feature_context": "specs/001-sprint-cmc201"
+        },
+        "session_snapshot": {
+          "active_feature": "specs/001-sprint-cmc201",
+          "machine_id": "72a556ad"
+        },
+        "routing": {
+          "confirmed_by_user": true,
+          "confirmation_timestamp": "2026-12-05T21:12:25-04:00",
+          "suggested_command": "/vitalia-architect",
+          "fallback_used": false
+        }
+      }
+    },
+    "env_summary": {
+      "status": "HEALTHY",
+      "project_root": "/home/andre/projetos/assistidos/test_concurso",
+      "kit_dir": "/home/andre/.vitalia-kit",
+      "kit_runtime": {
+        "kit_dir": "/home/andre/.vitalia-kit",
+        "python_bin": "/home/andre/.vitalia-kit/.venv/bin/python3",
+        "status": "HEALTHY"
+      },
+      "project_runtime": {
+        "project_root": "/home/andre/projetos/assistidos/test_concurso",
+        "has_venv": false,
+        "python_bin": null
+      },
+      "has_env": false,
+      "issues": [],
+      "context_cleanup": {
+        "total_files": 9,
+        "eligible_files": 0,
+        "eligible_bytes": 0,
+        "needs_cleanup": false
+      }
+    },
+    "context_decisions": [],
+    "context_learnings": [],
+    "schemas": {
+      "feature_metadata.schema.json": {
+        "type": "object",
+        "required": [
+          "feature_directory"
+        ],
+        "properties": {
+          "feature_directory": {
+            "type": "string"
+          },
+          "feature_numbering": {
+            "type": "string",
+            "enum": [
+              "sequential",
+              "timestamp"
+            ]
+          }
+        }
+      }
+    },
+    "estimated_tokens": 2382,
+    "token_budget": 0
+  }
+}

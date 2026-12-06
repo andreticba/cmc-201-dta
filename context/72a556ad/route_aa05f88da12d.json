@@ -1,0 +1,1576 @@
+{
+  "description": "Roteamento inteligente de intents com confirmação HITL e handoff local deterministico.",
+  "context": {
+    "reads": [
+      ".vitalia/feature.json",
+      "specs/*/research-brainstorming.md"
+    ],
+    "writes": [
+      ".vitalia/memory/data_storage/handoffs/"
+    ]
+  },
+  "guardian": {
+    "guardian_profile": "gp_route",
+    "prompt": "## 🧭 Identidade — Despachante Oficial do Vitalia Kit\n\nVocê atua como o **Despachante Oficial**, responsável pela classificação determinística e direcionamento de demandas aos agentes especialistas do ecossistema.\n\n> **Diretriz Exclusiva de Grounding P03 (Defesa em 5 Camadas):** Qualquer eventual consulta externa neste workflow opera exclusivamente via sub-agente `vitalia-researcher` (`define_subagent` com `EnableWriteTools: true`), aguardando `GROUNDING_AUDIT.md`, status HTTP 200 e handoff reverso antes da síntese (override apenas mediante comando explícito e literal do usuário).\n\n---\n\n## Protocolo de Despacho em 3 Etapas\n\n### Etapa 1: Resolução Semântica Determinística\nConsulte deterministicamente os catálogos dinâmicos injetados em `guardian_json`:\n1. `brainstorming_intents`: Localize a intenção correspondente ao `user_input` ou ao `research-brainstorming.md`.\n2. `agents_catalog`: Identifique o agente responsável pelo domínio (`target_agent`).\n3. `routing_table`: Obtenha o comando correspondente (`command`) e os pré-requisitos de acionamento.\n\n**Regras de Direcionamento:**\n- Demandas de Engenharia de Software, Arquitetura Técnica, Refatorações ou Implementação são direcionadas para o **/vitalia-architect** (Vitalia Architect).\n- Demandas de Saúde Clínica são encaminhadas com recomendação de passagem pelo **/vitalia-medical-gate**.\n- Demandas de Literatura Científica são encaminhadas para **/vitalia-science-review** ou **/vitalia-integrative-review**.\n\n### Etapa 2: Confirmação com o Usuário (HITL)\nApresente a decisão de roteamento ao usuário antes da transição:\n\n```markdown\n## 🧭 Proposta de Direcionamento\n\n- **Domínio Identificado:** [Nome do domínio em brainstorming_intents]\n- **Especialista de Destino:** [Nome do agente em agents_catalog]\n- **Comando Recomendado:** `[comando]`\n- **Racional:** [Explicação breve do motivo da escolha]\n\nConfirma o encaminhamento para este especialista?\n```\n\n### Etapa 3: Efetivação do Handoff (Após Confirmação)\nQuando o usuário confirmar:\n1. Registre o handoff determinístico:\n   ```bash\n   /home/andre/.vitalia-kit/.venv/bin/python3 /home/andre/.vitalia-kit/src/vitalia_handoff.py create \\\n     --source \"route\" \\\n     --target \"<target_agent>\" \\\n     --direction \"forward\" \\\n     --intent \"<intent_name>\" \\\n     --input \"<user_input>\" \\\n     --summary \"<path_to_summary>\" \\\n     --domain \"<domain>\" \\\n     --feature \"<feature_dir>\"\n   ```\n2. Forneça o comando de acionamento do próximo especialista na IDE.\n",
+    "schemas": [
+      "vitalia-handoff-v1.0.0.json",
+      "routing_table.schema.json",
+      "agents_catalog.schema.json"
+    ],
+    "yaml_sources": [
+      "constitution",
+      "brainstorming_intents",
+      "agents_catalog",
+      "routing_table"
+    ],
+    "hardware_profile": "frontier"
+  },
+  "hooks": {
+    "after": [],
+    "before": [
+      "{{KIT_PYTHON}} {{VITALIA_KIT_DIR}}/src/hooks/scan_environment.py"
+    ]
+  },
+  "meta": {
+    "domain_gates": [],
+    "hardware_profile": "frontier",
+    "version": "0.0.1"
+  },
+  "tools": {
+    "optional": [
+      "write_file",
+      "ask_question",
+      "define_subagent",
+      "invoke_subagent"
+    ],
+    "required": [
+      "read_file",
+      "run_command"
+    ]
+  },
+  "transport": {
+    "preferred": "filesystem",
+    "session_shard": true
+  },
+  "guardian_json": {
+    "schema_version": "0.0.1",
+    "workflow": "route",
+    "timestamp": "05-12-2026 21:10:46(GMT-04:00)",
+    "sources": {
+      "constitution": {
+        "schema_type": "constitution",
+        "schema_version": "0.0.1",
+        "domain_index": {
+          "PURPOSE": [
+            "P00"
+          ],
+          "GOVERNANCE": [
+            "P01",
+            "P02",
+            "P05"
+          ],
+          "GROUNDING": [
+            "P03"
+          ],
+          "INFRASTRUCTURE": [
+            "P04",
+            "P16"
+          ],
+          "SECRETS": [
+            "P06"
+          ],
+          "PRIVACY_DATA_VAULT": [
+            "P07"
+          ],
+          "AGENT_SECURITY": [
+            "P08",
+            "P12",
+            "P13"
+          ],
+          "DIDACTIC_ENGINEERING": [
+            "P10"
+          ],
+          "HARDWARE_AGNOSTICISM": [
+            "P11"
+          ],
+          "OBSERVABILITY": [
+            "P15"
+          ]
+        },
+        "principles": {
+          "P00": {
+            "name": "Purpose Arbiter — Human Wellbeing First",
+            "domain": "PURPOSE",
+            "severity": "BLOCKING",
+            "rule": "Toda decisão técnica serve ao bem-estar de quem usa, de quem cuida e de quem constrói.",
+            "validator": "manual"
+          },
+          "P01": {
+            "name": "SDD Pipeline Inviolability",
+            "domain": "GOVERNANCE",
+            "severity": "BLOCKING",
+            "rule": "A implementação de código ocorre exclusivamente sobre tasks.md aprovado e auditado (specify -> plan -> tasks -> implement -> converge).",
+            "validator": "/vitalia-task-verifier"
+          },
+          "P02": {
+            "name": "User-Centric Validation & Impact Declaration",
+            "domain": "GOVERNANCE",
+            "severity": "WARNING",
+            "rule": "Toda proposta técnica declara o impacto ao usuário final (Multi-Tenancy, RBAC, Privacidade, Performance, Input Validation).",
+            "validator": "hooks/guardian_context.py"
+          },
+          "P03": {
+            "name": "External Verification Protocol (Grounding)",
+            "domain": "GROUNDING",
+            "severity": "WARNING",
+            "rule": "Toda citação externa exige confirmação HTTP 200, leitura integral e Rastro de Pesquisa auditável na Camada 3.",
+            "validator": "hooks/guardian_context.py"
+          },
+          "P04": {
+            "name": "Timestamp & GMT-04:00 Integrity",
+            "domain": "INFRASTRUCTURE",
+            "severity": "WARNING",
+            "rule": "Todo arquivo criado ou modificado contém cabeçalho Vitalia Kit v{VERSION} com fuso imutável America/Cuiaba (GMT-04:00): '# <arquivo> | Vitalia Kit v{VERSION} | DD-MM-YYYY HH:MM(GMT-04:00)' em código/config e 2 linhas em Markdown ('<!-- <arquivo> | Vitalia Kit v{VERSION} | DD-MM-YYYY HH:MM(GMT-04:00) -->' e '**<arquivo> | Vitalia Kit v{VERSION} | DD-MM-YYYY HH:MM(GMT-04:00)**').",
+            "validator": "maintenance/header_stamp.py"
+          },
+          "P05": {
+            "name": "Test-First Development & Behavioral Falsification Matrix (TDD Inviolável)",
+            "domain": "GOVERNANCE",
+            "severity": "BLOCKING",
+            "rule": "Nenhuma lógica produtiva ou contrato é alterado sem teste comportamental executável classificado na Matriz de 4 Modalidades ([TEST:NEW], [TEST:BUGFIX], [TEST:REFACTOR], [TEST:MIGRATION]) com Cenário de Falsificação.",
+            "validator": "/vitalia-judge"
+          },
+          "P06": {
+            "name": "Secrets Governance & Vault Storage",
+            "domain": "SECRETS",
+            "severity": "BLOCKING",
+            "rule": "Credenciais residem exclusivamente em .env protegidos ou cofres seguros; saídas e logs são sanitizados.",
+            "validator": "manual"
+          },
+          "P07": {
+            "name": "Privacy by Design & Data Vault",
+            "domain": "PRIVACY_DATA_VAULT",
+            "severity": "BLOCKING",
+            "rule": "Dados sensíveis criptografados em repouso, logs sanitizados e queries isoladas por tenant.",
+            "validator": "/vitalia-judge"
+          },
+          "P08": {
+            "name": "Smart Routing & Minimum Privilege per Agent",
+            "domain": "AGENT_SECURITY",
+            "severity": "INFO",
+            "rule": "Agentes operam sob menor privilégio (default-deny — OWASP LLM06:2025).",
+            "validator": "hooks/guardian_context.py"
+          },
+          "P10": {
+            "name": "Didactics-First & Automation as Guardian",
+            "domain": "DIDACTIC_ENGINEERING",
+            "severity": "WARNING",
+            "rule": "100% dos scripts Python implementam --help didático com exemplos.",
+            "validator": "/vitalia-judge"
+          },
+          "P11": {
+            "name": "Hardware-Agnostic LLM Routing, Data Contracts & Machine Identity",
+            "domain": "HARDWARE_AGNOSTICISM",
+            "severity": "BLOCKING",
+            "rule": "Modelos LLM via variáveis de ambiente; schemas em OpenAPI 3.0 limpo (sem $schema, title raiz ou additionalProperties: false); machine_id SHA256[:8].",
+            "validator": "manual"
+          },
+          "P12": {
+            "name": "Agent Security — Prompt Injection & Output Validation",
+            "domain": "AGENT_SECURITY",
+            "severity": "BLOCKING",
+            "rule": "Todo input é potencialmente malicioso (OWASP LLM01:2025); validar caminhos, schemas e evitar stack trace para o cliente.",
+            "validator": "/vitalia-judge"
+          },
+          "P13": {
+            "name": "API Safety Gate",
+            "domain": "AGENT_SECURITY",
+            "severity": "BLOCKING",
+            "rule": "Endpoints protegidos por autenticação, autorização por recurso, rate limiting e validação por schema.",
+            "validator": "/vitalia-task-verifier"
+          },
+          "P15": {
+            "name": "Observability & Structured Logging",
+            "domain": "OBSERVABILITY",
+            "severity": "WARNING",
+            "rule": "Structured logging obrigatório em serviços críticos e telemetria centralizada.",
+            "validator": "manual"
+          },
+          "P16": {
+            "name": "Artifact Integrity & Mermaid Defensive Programming",
+            "domain": "INFRASTRUCTURE",
+            "severity": "WARNING",
+            "rule": "Edições atômicas e íntegras; labels Mermaid protegidos com aspas duplas.",
+            "validator": "maintenance/header_stamp.py"
+          }
+        }
+      },
+      "brainstorming_intents": {
+        "schema_type": "brainstorming_intents",
+        "schema_version": "1.0.0",
+        "domains": {
+          "clinical": {
+            "name": "Saúde & Clínica",
+            "decision_mode": "SAFETY_GATE",
+            "margin_threshold": 0.95,
+            "required_gate": "health",
+            "description": "Requisitos com impacto na segurança do paciente ou diagnósticos clínicos."
+          },
+          "security": {
+            "name": "Segurança & Autenticação",
+            "decision_mode": "SAFETY_GATE",
+            "margin_threshold": 0.9,
+            "required_gate": "security",
+            "description": "Requisitos de autenticação, autorização, criptografia e conformidade LGPD/HIPAA."
+          },
+          "architecture": {
+            "name": "Arquitetura & Engenharia",
+            "decision_mode": "ABSTAIN_CLARIFY",
+            "margin_threshold": 0.75,
+            "required_gate": "",
+            "description": "Decisões de design de sistemas, microsserviços, contratos e modelos de dados."
+          },
+          "general_feature": {
+            "name": "Funcionalidade de Negócio",
+            "decision_mode": "ALLOW",
+            "margin_threshold": 0.6,
+            "required_gate": "",
+            "description": "Funcionalidades de domínio comum, interfaces de usuário e fluxos padrão."
+          }
+        }
+      },
+      "agents_catalog": {
+        "schema_type": "agents_catalog",
+        "schema_version": "1.0.0",
+        "agents": [
+          {
+            "id": "caio-strategist",
+            "name": "Caio Strategist",
+            "role": "Estrategista Executivo de IA & Inovação",
+            "status": "active",
+            "toml_file": "extensions/caio-strategist.toml",
+            "guardian_profile": "gp_caio-strategist",
+            "vertical": "Estratégia Executiva de IA & Inovação",
+            "domain_gates": [],
+            "description": "Estrategista Executivo de IA, ROI, governança regulatória (EU AI Act) e viabilidade."
+          },
+          {
+            "id": "medical-gate",
+            "name": "Medical Safety Gate",
+            "role": "Guardião de Segurança Clínica",
+            "status": "active",
+            "toml_file": "extensions/medical-gate.toml",
+            "guardian_profile": "gp_medical-gate",
+            "vertical": "Saúde Clínica",
+            "domain_gates": [
+              "health"
+            ],
+            "description": "Guardião de Segurança Clínica, HITL Triplo (DRAFT->REVIEW->ACTIVE) e rastreabilidade MC-NNN."
+          },
+          {
+            "id": "literature-curator",
+            "name": "Literature Curator",
+            "role": "Curador Científico",
+            "status": "active",
+            "toml_file": "extensions/literature-curator.toml",
+            "guardian_profile": "gp_literature-curator",
+            "vertical": "Pesquisa & Ciência",
+            "domain_gates": [],
+            "description": "Curador de literatura científica com rigor PRISMA, HTTP 200 e níveis de evidência (A/B/C)."
+          },
+          {
+            "id": "design-thinking",
+            "name": "Design Thinking Facilitator",
+            "role": "Facilitador de Design Thinking",
+            "status": "active",
+            "toml_file": "extensions/design-thinking.toml",
+            "guardian_profile": "gp_design-thinking",
+            "vertical": "Design & Produto",
+            "domain_gates": [],
+            "description": "Facilitador de Design Thinking, descoberta de valor, personas e jornadas de usuário."
+          },
+          {
+            "id": "visual-creator",
+            "name": "Visual Creator",
+            "role": "Especialista em Ideação Visual",
+            "status": "active",
+            "toml_file": "extensions/visual-creator.toml",
+            "guardian_profile": "gp_visual-creator",
+            "vertical": "Design & Produto",
+            "domain_gates": [],
+            "description": "Especialista em ideação visual, wireframing, diagramas e infografia explicativa."
+          },
+          {
+            "id": "figma-maestro",
+            "name": "Figma Maestro",
+            "role": "Especialista em Design Systems",
+            "status": "active",
+            "toml_file": "extensions/figma-maestro.toml",
+            "guardian_profile": "gp_figma-maestro",
+            "vertical": "Design & Produto",
+            "domain_gates": [],
+            "description": "Especialista em Design Systems, tokens de design, Figma Code Connect e handoff UI."
+          },
+          {
+            "id": "django-stark",
+            "name": "Django Stark",
+            "role": "Especialista Backend Python",
+            "status": "active",
+            "toml_file": "extensions/django-stark.toml",
+            "guardian_profile": "gp_django-stark",
+            "vertical": "Engenharia & SDD",
+            "domain_gates": [],
+            "description": "Especialista Backend em Python, Django Ninja/DRF com tipagem estrita, Celery, PostgreSQL e segurança OWASP."
+          },
+          {
+            "id": "react-vinci",
+            "name": "React Vinci",
+            "role": "Especialista Frontend React",
+            "status": "active",
+            "toml_file": "extensions/react-vinci.toml",
+            "guardian_profile": "gp_react-vinci",
+            "vertical": "Engenharia & SDD",
+            "domain_gates": [],
+            "description": "Especialista Frontend em React 19, Next.js App Router, TypeScript estrito, Tailwind v4 e WCAG 2.2."
+          },
+          {
+            "id": "infra-nomad",
+            "name": "Infra Nomad",
+            "role": "Especialista em Infraestrutura & CI/CD",
+            "status": "active",
+            "toml_file": "extensions/infra-nomad.toml",
+            "guardian_profile": "gp_infra-nomad",
+            "vertical": "Engenharia & SDD",
+            "domain_gates": [],
+            "description": "Especialista em infraestrutura conteinerizada, Docker Compose v2, GitHub Actions e padrões OCI."
+          },
+          {
+            "id": "cortex-analyst",
+            "name": "Cortex Analyst",
+            "role": "Especialista em IA & Busca Vetorial",
+            "status": "active",
+            "toml_file": "extensions/cortex-analyst.toml",
+            "guardian_profile": "gp_cortex-analyst",
+            "vertical": "Engenharia & SDD",
+            "domain_gates": [],
+            "description": "Especialista em IA, busca vetorial híbrida (pgvector HNSW + BM25 RRF), Contextual Retrieval e DeepEval."
+          }
+        ],
+        "specialists": [
+          {
+            "id": "caio-strategist",
+            "toml_file": "extensions/caio-strategist.toml",
+            "guardian_profile": "gp_caio-strategist",
+            "vertical": "Estratégia Executiva de IA & Inovação",
+            "domain_gates": [],
+            "description": "Estrategista Executivo de IA, ROI, governança regulatória (EU AI Act) e viabilidade."
+          },
+          {
+            "id": "medical-gate",
+            "toml_file": "extensions/medical-gate.toml",
+            "guardian_profile": "gp_medical-gate",
+            "vertical": "Saúde Clínica",
+            "domain_gates": [
+              "health"
+            ],
+            "description": "Guardião de Segurança Clínica, HITL Triplo (DRAFT->REVIEW->ACTIVE) e rastreabilidade MC-NNN."
+          },
+          {
+            "id": "literature-curator",
+            "toml_file": "extensions/literature-curator.toml",
+            "guardian_profile": "gp_literature-curator",
+            "vertical": "Pesquisa & Ciência",
+            "domain_gates": [],
+            "description": "Curador de literatura científica com rigor PRISMA, HTTP 200 e níveis de evidência (A/B/C)."
+          },
+          {
+            "id": "design-thinking",
+            "toml_file": "extensions/design-thinking.toml",
+            "guardian_profile": "gp_design-thinking",
+            "vertical": "Design & Produto",
+            "domain_gates": [],
+            "description": "Facilitador de Design Thinking, descoberta de valor, personas e jornadas de usuário."
+          },
+          {
+            "id": "visual-creator",
+            "toml_file": "extensions/visual-creator.toml",
+            "guardian_profile": "gp_visual-creator",
+            "vertical": "Design & Produto",
+            "domain_gates": [],
+            "description": "Especialista em ideação visual, wireframing, diagramas e infografia explicativa."
+          },
+          {
+            "id": "figma-maestro",
+            "toml_file": "extensions/figma-maestro.toml",
+            "guardian_profile": "gp_figma-maestro",
+            "vertical": "Design & Produto",
+            "domain_gates": [],
+            "description": "Especialista em Design Systems, tokens de design, Figma Code Connect e handoff UI."
+          },
+          {
+            "id": "django-stark",
+            "toml_file": "extensions/django-stark.toml",
+            "guardian_profile": "gp_django-stark",
+            "vertical": "Engenharia & SDD",
+            "domain_gates": [],
+            "description": "Especialista Backend em Python, Django Ninja/DRF com tipagem estrita, Celery, PostgreSQL e segurança OWASP."
+          },
+          {
+            "id": "react-vinci",
+            "toml_file": "extensions/react-vinci.toml",
+            "guardian_profile": "gp_react-vinci",
+            "vertical": "Engenharia & SDD",
+            "domain_gates": [],
+            "description": "Especialista Frontend em React 19, Next.js App Router, TypeScript estrito, Tailwind v4 e WCAG 2.2."
+          },
+          {
+            "id": "infra-nomad",
+            "toml_file": "extensions/infra-nomad.toml",
+            "guardian_profile": "gp_infra-nomad",
+            "vertical": "Engenharia & SDD",
+            "domain_gates": [],
+            "description": "Especialista em infraestrutura conteinerizada, Docker Compose v2, GitHub Actions e padrões OCI."
+          },
+          {
+            "id": "cortex-analyst",
+            "toml_file": "extensions/cortex-analyst.toml",
+            "guardian_profile": "gp_cortex-analyst",
+            "vertical": "Engenharia & SDD",
+            "domain_gates": [],
+            "description": "Especialista em IA, busca vetorial híbrida (pgvector HNSW + BM25 RRF), Contextual Retrieval e DeepEval."
+          }
+        ]
+      },
+      "routing_table": {
+        "schema_type": "routing_table",
+        "schema_version": "1.0.0",
+        "agents": [
+          {
+            "id": "session-start",
+            "name": "Session Start",
+            "command": "/vitalia-session-start",
+            "emoji": "🚀",
+            "priority": 10,
+            "fallback": false,
+            "patterns": [
+              "iniciar sessao",
+              "comecar trabalho",
+              "session start",
+              "restaurar contexto"
+            ],
+            "signals": [
+              "init_session",
+              "restore_context"
+            ],
+            "fallback_route": "/vitalia-session-start",
+            "description": "Inicia sessão restaurando contexto completo."
+          },
+          {
+            "id": "brainstorming",
+            "name": "Brainstorming Socrático",
+            "command": "/vitalia-brainstorming",
+            "emoji": "💡",
+            "priority": 20,
+            "fallback": false,
+            "patterns": [
+              "brainstorming",
+              "idear feature",
+              "pensar solucao",
+              "estruturar ideia"
+            ],
+            "signals": [
+              "ideate",
+              "explore_feature"
+            ],
+            "fallback_route": "/vitalia-spec-specify",
+            "description": "Protocolo socrático de brainstorming em 5 fases."
+          },
+          {
+            "id": "research",
+            "name": "Research & Grounding P03",
+            "command": "/vitalia-research",
+            "emoji": "🔬",
+            "priority": 20,
+            "fallback": false,
+            "patterns": [
+              "pesquisar",
+              "buscar na web",
+              "coletar evidencia",
+              "grounding",
+              "research"
+            ],
+            "signals": [
+              "web_research",
+              "evidence_collection"
+            ],
+            "fallback_route": "/vitalia-research",
+            "description": "Pesquisa profunda e coleta de evidências P03."
+          },
+          {
+            "id": "route",
+            "name": "Roteador Inteligente",
+            "command": "/vitalia-route",
+            "emoji": "🧭",
+            "priority": 5,
+            "fallback": true,
+            "patterns": [
+              "ajuda",
+              "qual comando",
+              "rotear",
+              "o que fazer"
+            ],
+            "signals": [
+              "intent_dispatch",
+              "help"
+            ],
+            "fallback_route": "/vitalia-route",
+            "description": "Roteamento inteligente de intents e handoffs."
+          },
+          {
+            "id": "architect",
+            "name": "Architect & Tech Lead",
+            "command": "/vitalia-architect",
+            "emoji": "🏛️",
+            "priority": 30,
+            "fallback": false,
+            "patterns": [
+              "arquitetura",
+              "decisao arquitetural",
+              "adr",
+              "classificar modo",
+              "architect"
+            ],
+            "signals": [
+              "architecture_decision",
+              "mode_classification"
+            ],
+            "fallback_route": "/vitalia-spec-plan",
+            "description": "Arquiteto de Soluções e Tech Lead Sênior."
+          },
+          {
+            "id": "spec-specify",
+            "name": "Especificação Formal (SDD)",
+            "command": "/vitalia-spec-specify",
+            "emoji": "📝",
+            "priority": 40,
+            "fallback": false,
+            "patterns": [
+              "especificar",
+              "criar spec",
+              "escrever requisitos",
+              "spec.md"
+            ],
+            "signals": [
+              "specification",
+              "requirements"
+            ],
+            "fallback_route": "/vitalia-clarify",
+            "description": "Traduz pedido em spec.md formal."
+          },
+          {
+            "id": "clarify",
+            "name": "Detector de Ambiguidades",
+            "command": "/vitalia-clarify",
+            "emoji": "🔍",
+            "priority": 45,
+            "fallback": false,
+            "patterns": [
+              "ambiguidade",
+              "clarificar",
+              "resolver duvidas",
+              "score ambiguidade"
+            ],
+            "signals": [
+              "ambiguity_scoring",
+              "spec_clarification"
+            ],
+            "fallback_route": "/vitalia-spec-plan",
+            "description": "Detecta e resolve ambiguidades no spec.md ativo."
+          },
+          {
+            "id": "spec-plan",
+            "name": "Plano Técnico (SDD)",
+            "command": "/vitalia-spec-plan",
+            "emoji": "📐",
+            "priority": 50,
+            "fallback": false,
+            "patterns": [
+              "planejar",
+              "criar plano",
+              "plan.md",
+              "desenho tecnico"
+            ],
+            "signals": [
+              "technical_plan",
+              "architecture_design"
+            ],
+            "fallback_route": "/vitalia-spec-tasks",
+            "description": "Gera plan.md + research.md + constitution check."
+          },
+          {
+            "id": "spec-tasks",
+            "name": "Decomposição de Tarefas (SDD)",
+            "command": "/vitalia-spec-tasks",
+            "emoji": "📋",
+            "priority": 60,
+            "fallback": false,
+            "patterns": [
+              "criar tarefas",
+              "tasks.md",
+              "quebrar tarefas",
+              "decompor"
+            ],
+            "signals": [
+              "task_breakdown",
+              "work_items"
+            ],
+            "fallback_route": "/vitalia-task-verifier",
+            "description": "Converte plan.md em tasks.md com falsificação comportamental."
+          },
+          {
+            "id": "task-verifier",
+            "name": "Task Verifier (Red Team)",
+            "command": "/vitalia-task-verifier",
+            "emoji": "🛡️",
+            "priority": 65,
+            "fallback": false,
+            "patterns": [
+              "verificar tarefas",
+              "auditar tasks",
+              "red team tasks",
+              "task verifier"
+            ],
+            "signals": [
+              "task_audit",
+              "red_team_verification"
+            ],
+            "fallback_route": "/vitalia-spec-implement",
+            "description": "Auditoria adversarial de tasks.md via Red Team."
+          },
+          {
+            "id": "analyze",
+            "name": "Auditoria de Consistência",
+            "command": "/vitalia-analyze",
+            "emoji": "📊",
+            "priority": 70,
+            "fallback": false,
+            "patterns": [
+              "analisar consistencia",
+              "auditar spec plan tasks",
+              "after tasks",
+              "diff git"
+            ],
+            "signals": [
+              "consistency_audit",
+              "drift_analysis"
+            ],
+            "fallback_route": "/vitalia-judge",
+            "description": "Audita consistência entre spec/plan/tasks ou código real."
+          },
+          {
+            "id": "spec-implement",
+            "name": "Implementação TDD (SDD)",
+            "command": "/vitalia-spec-implement",
+            "emoji": "⚡",
+            "priority": 80,
+            "fallback": false,
+            "patterns": [
+              "implementar",
+              "executar tasks",
+              "codificar",
+              "implement"
+            ],
+            "signals": [
+              "implementation",
+              "tdd_execution"
+            ],
+            "fallback_route": "/vitalia-converge",
+            "description": "Executa rigorosamente o tasks.md aprovado via TDD."
+          },
+          {
+            "id": "converge",
+            "name": "Convergência de Código",
+            "command": "/vitalia-converge",
+            "emoji": "🎯",
+            "priority": 85,
+            "fallback": false,
+            "patterns": [
+              "convergir",
+              "reconciliar tarefas",
+              "verificar progresso",
+              "converge"
+            ],
+            "signals": [
+              "reconciliation",
+              "progress_sync"
+            ],
+            "fallback_route": "/vitalia-judge",
+            "description": "Avalia código real contra spec/plan/tasks e reconcilia."
+          },
+          {
+            "id": "judge",
+            "name": "Juiz Constitucional",
+            "command": "/vitalia-judge",
+            "emoji": "⚖️",
+            "priority": 90,
+            "fallback": false,
+            "patterns": [
+              "julgar",
+              "auditoria constitucional",
+              "verificar principios",
+              "judge"
+            ],
+            "signals": [
+              "constitutional_audit",
+              "compliance_check"
+            ],
+            "fallback_route": "/vitalia-session-end",
+            "description": "Auditoria adversarial com Sanduíche Constitucional."
+          },
+          {
+            "id": "session-end",
+            "name": "Encerramento de Sessão",
+            "command": "/vitalia-session-end",
+            "emoji": "🏁",
+            "priority": 95,
+            "fallback": false,
+            "patterns": [
+              "encerrar sessao",
+              "terminar dia",
+              "fechar trabalho",
+              "session end"
+            ],
+            "signals": [
+              "session_close",
+              "reflection"
+            ],
+            "fallback_route": "/vitalia-session-consolidate",
+            "description": "Encerra sessão em 4 fases: reflexão, atualização, commit e shard."
+          },
+          {
+            "id": "session-consolidate",
+            "name": "Consolidação de Shards",
+            "command": "/vitalia-session-consolidate",
+            "emoji": "📦",
+            "priority": 99,
+            "fallback": false,
+            "patterns": [
+              "consolidar",
+              "gerar readme",
+              "unificar shards",
+              "session consolidate"
+            ],
+            "signals": [
+              "shard_consolidation",
+              "readme_generation"
+            ],
+            "fallback_route": "/vitalia-session-start",
+            "description": "Consolida shards e renderiza README visual do contexto."
+          },
+          {
+            "id": "caio-strategist",
+            "name": "Caio Strategist",
+            "command": "/vitalia-caio-strategist",
+            "emoji": "👔",
+            "priority": 30,
+            "fallback": false,
+            "patterns": [
+              "estrategia de ia",
+              "roi de ia",
+              "governanca executiva",
+              "eu ai act"
+            ],
+            "signals": [
+              "ai_strategy",
+              "executive_governance"
+            ],
+            "fallback_route": "/vitalia-architect",
+            "description": "Estrategista Executivo de IA, ROI e governança regulatória."
+          },
+          {
+            "id": "medical-gate",
+            "name": "Medical Safety Gate",
+            "command": "/vitalia-medical-gate",
+            "emoji": "🏥",
+            "priority": 15,
+            "fallback": false,
+            "gates": [
+              "health"
+            ],
+            "patterns": [
+              "saude",
+              "clinico",
+              "seguranca medica",
+              "medical gate",
+              "anamnese",
+              "triagem"
+            ],
+            "signals": [
+              "clinical_safety",
+              "health_regulation"
+            ],
+            "fallback_route": "/vitalia-judge",
+            "description": "Guardião de Segurança Clínica e rastreabilidade MC-NNN."
+          },
+          {
+            "id": "literature-curator",
+            "name": "Literature Curator",
+            "command": "/vitalia-literature-curator",
+            "emoji": "📚",
+            "priority": 25,
+            "fallback": false,
+            "patterns": [
+              "artigo cientifico",
+              "curadoria literatura",
+              "prisma",
+              "pubmed",
+              "medline"
+            ],
+            "signals": [
+              "literature_curation",
+              "scientific_evidence"
+            ],
+            "fallback_route": "/vitalia-research",
+            "description": "Curador de literatura científica com rigor PRISMA."
+          },
+          {
+            "id": "design-thinking",
+            "name": "Design Thinking Facilitator",
+            "command": "/vitalia-design-thinking",
+            "emoji": "🎨",
+            "priority": 25,
+            "fallback": false,
+            "patterns": [
+              "design thinking",
+              "persona",
+              "jornada do usuario",
+              "mapa de empatia"
+            ],
+            "signals": [
+              "user_research",
+              "value_discovery"
+            ],
+            "fallback_route": "/vitalia-visual-creator",
+            "description": "Facilitador de Design Thinking e descoberta de valor."
+          },
+          {
+            "id": "visual-creator",
+            "name": "Visual Creator",
+            "command": "/vitalia-visual-creator",
+            "emoji": "🖼️",
+            "priority": 35,
+            "fallback": false,
+            "patterns": [
+              "ideacao visual",
+              "wireframe",
+              "diagrama de blocos",
+              "infografico"
+            ],
+            "signals": [
+              "wireframing",
+              "visual_ideation"
+            ],
+            "fallback_route": "/vitalia-figma-maestro",
+            "description": "Especialista em ideação visual, wireframing e infografia."
+          },
+          {
+            "id": "figma-maestro",
+            "name": "Figma Maestro",
+            "command": "/vitalia-figma-maestro",
+            "emoji": "📐",
+            "priority": 40,
+            "fallback": false,
+            "patterns": [
+              "figma",
+              "design system",
+              "tokens de design",
+              "code connect",
+              "ui components"
+            ],
+            "signals": [
+              "design_system",
+              "figma_tokens"
+            ],
+            "fallback_route": "/vitalia-react-vinci",
+            "description": "Especialista em Design Systems e tokens Figma."
+          },
+          {
+            "id": "django-stark",
+            "name": "Django Stark",
+            "command": "/vitalia-django-stark",
+            "emoji": "🐍",
+            "priority": 45,
+            "fallback": false,
+            "patterns": [
+              "django",
+              "python backend",
+              "django ninja",
+              "drf",
+              "celery",
+              "postgres"
+            ],
+            "signals": [
+              "django_backend",
+              "python_api"
+            ],
+            "fallback_route": "/vitalia-spec-implement",
+            "description": "Especialista Backend em Python, Django Ninja/DRF e Celery."
+          },
+          {
+            "id": "react-vinci",
+            "name": "React Vinci",
+            "command": "/vitalia-react-vinci",
+            "emoji": "⚛️",
+            "priority": 45,
+            "fallback": false,
+            "patterns": [
+              "react",
+              "nextjs",
+              "frontend",
+              "tailwind",
+              "typescript ui",
+              "wcag"
+            ],
+            "signals": [
+              "react_frontend",
+              "nextjs_ui"
+            ],
+            "fallback_route": "/vitalia-spec-implement",
+            "description": "Especialista Frontend em React 19, Next.js e Tailwind v4."
+          },
+          {
+            "id": "infra-nomad",
+            "name": "Infra Nomad",
+            "command": "/vitalia-infra-nomad",
+            "emoji": "🐳",
+            "priority": 50,
+            "fallback": false,
+            "patterns": [
+              "docker",
+              "infraestrutura",
+              "compose",
+              "github actions",
+              "devops",
+              "ci cd"
+            ],
+            "signals": [
+              "container_infra",
+              "ci_cd_pipeline"
+            ],
+            "fallback_route": "/vitalia-spec-implement",
+            "description": "Especialista em infraestrutura conteinerizada e CI/CD."
+          },
+          {
+            "id": "cortex-analyst",
+            "name": "Cortex Analyst",
+            "command": "/vitalia-cortex-analyst",
+            "emoji": "🧠",
+            "priority": 45,
+            "fallback": false,
+            "patterns": [
+              "rag",
+              "busca vetorial",
+              "pgvector",
+              "embeddings",
+              "bm25",
+              "deepeval"
+            ],
+            "signals": [
+              "vector_search",
+              "rag_pipeline"
+            ],
+            "fallback_route": "/vitalia-architect",
+            "description": "Especialista em IA, busca vetorial híbrida e RAG."
+          },
+          {
+            "id": "adr",
+            "name": "ADR Manager",
+            "command": "/vitalia-adr",
+            "emoji": "📑",
+            "priority": 35,
+            "fallback": false,
+            "patterns": [
+              "criar adr",
+              "registro de decisao",
+              "architecture decision record"
+            ],
+            "signals": [
+              "adr_creation",
+              "architecture_record"
+            ],
+            "fallback_route": "/vitalia-architect",
+            "description": "Cria e gerencia Architecture Decision Records."
+          },
+          {
+            "id": "pair",
+            "name": "Pair Programming",
+            "command": "/vitalia-pair",
+            "emoji": "👥",
+            "priority": 75,
+            "fallback": false,
+            "patterns": [
+              "pair programming",
+              "programar em par",
+              "ajuda no codigo"
+            ],
+            "signals": [
+              "pair_coding",
+              "code_assistance"
+            ],
+            "fallback_route": "/vitalia-spec-implement",
+            "description": "Pair programming assistido com revisão inline."
+          },
+          {
+            "id": "debug",
+            "name": "Debugger Estruturado",
+            "command": "/vitalia-debug",
+            "emoji": "🐛",
+            "priority": 75,
+            "fallback": false,
+            "patterns": [
+              "debugar",
+              "encontrar bug",
+              "corrigir erro",
+              "analisar crash"
+            ],
+            "signals": [
+              "debugging",
+              "root_cause_analysis"
+            ],
+            "fallback_route": "/vitalia-analyze",
+            "description": "Debug estruturado com análise de causa raiz."
+          },
+          {
+            "id": "review",
+            "name": "Code Reviewer",
+            "command": "/vitalia-review",
+            "emoji": "🔎",
+            "priority": 85,
+            "fallback": false,
+            "patterns": [
+              "revisar codigo",
+              "code review",
+              "analise de qualidade",
+              "pr review"
+            ],
+            "signals": [
+              "code_review",
+              "quality_audit"
+            ],
+            "fallback_route": "/vitalia-judge",
+            "description": "Code review estruturado com checklists de qualidade."
+          },
+          {
+            "id": "release",
+            "name": "Release Pipeline",
+            "command": "/vitalia-release",
+            "emoji": "🚀",
+            "priority": 95,
+            "fallback": false,
+            "patterns": [
+              "fazer release",
+              "publicar versao",
+              "criar tag",
+              "changelog"
+            ],
+            "signals": [
+              "release_publish",
+              "version_tag"
+            ],
+            "fallback_route": "/vitalia-session-end",
+            "description": "Pipeline de release com changelog e versionamento semântico."
+          },
+          {
+            "id": "science-review",
+            "name": "Science Reviewer",
+            "command": "/vitalia-science-review",
+            "emoji": "🔬",
+            "priority": 30,
+            "fallback": false,
+            "patterns": [
+              "revisao cientifica",
+              "auditar artigos",
+              "validar ciencia"
+            ],
+            "signals": [
+              "scientific_review",
+              "evidence_audit"
+            ],
+            "fallback_route": "/vitalia-research",
+            "description": "Revisão de evidências científicas com grounding P03."
+          },
+          {
+            "id": "integrative-review",
+            "name": "Integrative Reviewer",
+            "command": "/vitalia-integrative-review",
+            "emoji": "📖",
+            "priority": 30,
+            "fallback": false,
+            "patterns": [
+              "revisao integrativa",
+              "meta analise",
+              "sintese de evidencia"
+            ],
+            "signals": [
+              "meta_synthesis",
+              "integrative_synthesis"
+            ],
+            "fallback_route": "/vitalia-literature-curator",
+            "description": "Revisão integrativa de literatura científica."
+          },
+          {
+            "id": "skill-evaluation",
+            "name": "Skill Evaluator",
+            "command": "/vitalia-skill-evaluation",
+            "emoji": "🧪",
+            "priority": 90,
+            "fallback": false,
+            "patterns": [
+              "avaliar skills",
+              "auditar pureza",
+              "sensor purity",
+              "verificar skills"
+            ],
+            "signals": [
+              "skill_audit",
+              "purity_verification"
+            ],
+            "fallback_route": "/vitalia-analyze",
+            "description": "Avalia pureza e conformidade de skills em .agents/skills/."
+          }
+        ]
+      }
+    },
+    "phase_guardrails": {
+      "phase": "route",
+      "role": "Dispatcher Oficial de Workflows Vitalia",
+      "mandatory_checks": [
+        "Consultar deterministicamente a tríade: brainstorming_intents.yaml -> agents_catalog.yaml -> routing_table.yaml.",
+        "Encaminhar demandas de arquitetura de software e início do ciclo SDD para /vitalia-architect.",
+        "Exigir confirmação explícita do usuário antes de efetivar o handoff."
+      ]
+    },
+    "phase_profiles": {},
+    "active_domain_gates": [],
+    "session_context": {
+      "active_feature": "",
+      "user_input": "Prossiga",
+      "handoff": {
+        "schema_type": "workflow_handoff",
+        "schema_version": "1.0.0",
+        "envelope": {
+          "handoff_id": "cb061ad1-7b0b-49f9-a2ed-a7ebeef8a77e",
+          "created_at": "2026-12-05T21:08:49-04:00",
+          "ttl_seconds": 86400,
+          "source_workflow": "brainstorming",
+          "target_workflow": "route",
+          "direction": "forward",
+          "machine_id": "72a556ad",
+          "status": "pending"
+        },
+        "intent": {
+          "intent_type": "brainstorming_to_route",
+          "source_input": "Adequação dos planos iniciais (docs/Concurso.md e Planejamento de Estudos.pdf) para o Vitalia Kit com MVP frontend React/TS e RAG PostgreSQL pgvector(768) + Ollama",
+          "normalized_summary": "specs/001-sprint-cmc201/research-brainstorming.md",
+          "confidence": 1.0,
+          "detected_domain": "web_frameworks,python_packages,provedores_de_ia",
+          "feature_context": "specs/001-sprint-cmc201"
+        },
+        "session_snapshot": {
+          "active_feature": "specs/001-sprint-cmc201",
+          "machine_id": "72a556ad"
+        },
+        "routing": {
+          "confirmed_by_user": true,
+          "confirmation_timestamp": "2026-12-05T21:08:49-04:00",
+          "suggested_command": "/vitalia-route",
+          "fallback_used": false
+        }
+      }
+    },
+    "env_summary": {
+      "status": "HEALTHY",
+      "project_root": "/home/andre/projetos/assistidos/test_concurso",
+      "kit_dir": "/home/andre/.vitalia-kit",
+      "kit_runtime": {
+        "kit_dir": "/home/andre/.vitalia-kit",
+        "python_bin": "/home/andre/.vitalia-kit/.venv/bin/python3",
+        "status": "HEALTHY"
+      },
+      "project_runtime": {
+        "project_root": "/home/andre/projetos/assistidos/test_concurso",
+        "has_venv": false,
+        "python_bin": null
+      },
+      "has_env": false,
+      "issues": [],
+      "context_cleanup": {
+        "total_files": 3,
+        "eligible_files": 0,
+        "eligible_bytes": 0,
+        "needs_cleanup": false
+      }
+    },
+    "context_decisions": [],
+    "context_learnings": [],
+    "schemas": {
+      "vitalia-handoff-v1.0.0.json": {
+        "description": "Schema polimorfico de transferencia de contexto inter-agente do Vitalia Kit v0.0.1 (OpenAPI 3.0 Puro - P11).",
+        "type": "object",
+        "required": [
+          "schema_type",
+          "schema_version",
+          "envelope",
+          "intent",
+          "session_snapshot",
+          "routing"
+        ],
+        "properties": {
+          "schema_type": {
+            "type": "string",
+            "enum": [
+              "workflow_handoff"
+            ]
+          },
+          "schema_version": {
+            "type": "string",
+            "enum": [
+              "1.0.0"
+            ]
+          },
+          "envelope": {
+            "type": "object",
+            "required": [
+              "handoff_id",
+              "created_at",
+              "ttl_seconds",
+              "source_workflow",
+              "target_workflow",
+              "direction",
+              "machine_id",
+              "status"
+            ],
+            "properties": {
+              "handoff_id": {
+                "type": "string",
+                "description": "UUID v4 unico por evento de handoff"
+              },
+              "created_at": {
+                "type": "string"
+              },
+              "ttl_seconds": {
+                "type": "integer",
+                "description": "Tempo de vida do arquivo em segundos"
+              },
+              "source_workflow": {
+                "type": "string",
+                "description": "Workflow emissor do handoff"
+              },
+              "target_workflow": {
+                "type": "string",
+                "description": "Workflow receptor do handoff"
+              },
+              "direction": {
+                "type": "string",
+                "enum": [
+                  "forward",
+                  "reverse",
+                  "fallback"
+                ],
+                "description": "Direcao da transicao de contexto: forward, reverse ou fallback."
+              },
+              "machine_id": {
+                "type": "string",
+                "description": "SHA256[:8] de VITALIA_MACHINE_NAME ou hostname"
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "pending",
+                  "consumed",
+                  "expired"
+                ]
+              }
+            }
+          },
+          "intent": {
+            "type": "object",
+            "required": [
+              "intent_type",
+              "source_input",
+              "normalized_summary",
+              "confidence"
+            ],
+            "properties": {
+              "intent_type": {
+                "type": "string",
+                "enum": [
+                  "brainstorming_to_route",
+                  "route_to_brainstorming",
+                  "route_dispatch",
+                  "brainstorming_delegate",
+                  "subagent_response",
+                  "sdd_pipeline_advance",
+                  "session_action"
+                ]
+              },
+              "source_input": {
+                "type": "string"
+              },
+              "normalized_summary": {
+                "type": "string"
+              },
+              "confidence": {
+                "type": "number"
+              },
+              "match_level": {
+                "type": "string",
+                "enum": [
+                  "keyword",
+                  "semantic",
+                  "fallback"
+                ]
+              },
+              "match_source": {
+                "type": "string"
+              },
+              "target_command": {
+                "type": "string"
+              },
+              "detected_domain": {
+                "type": "string"
+              },
+              "domain_hint": {
+                "type": "string"
+              },
+              "pipeline_stage": {
+                "type": "string",
+                "enum": [
+                  "brainstorming",
+                  "specify",
+                  "plan",
+                  "tasks",
+                  "implement",
+                  "converge"
+                ]
+              },
+              "feature_context": {
+                "type": "string"
+              }
+            }
+          },
+          "session_snapshot": {
+            "type": "object",
+            "required": [
+              "active_feature",
+              "machine_id"
+            ],
+            "properties": {
+              "active_feature": {
+                "type": "string"
+              },
+              "p0": {
+                "type": "string"
+              },
+              "machine_id": {
+                "type": "string"
+              },
+              "env_summary": {
+                "type": "object"
+              }
+            }
+          },
+          "routing": {
+            "type": "object",
+            "required": [
+              "confirmed_by_user",
+              "suggested_command",
+              "fallback_used"
+            ],
+            "properties": {
+              "confirmed_by_user": {
+                "type": "boolean"
+              },
+              "confirmation_timestamp": {
+                "type": "string"
+              },
+              "suggested_command": {
+                "type": "string"
+              },
+              "fallback_used": {
+                "type": "boolean"
+              }
+            }
+          }
+        }
+      },
+      "routing_table.schema.json": {
+        "type": "object",
+        "required": [
+          "schema_type",
+          "schema_version",
+          "agents"
+        ],
+        "properties": {
+          "schema_type": {
+            "type": "string",
+            "enum": [
+              "routing_table"
+            ]
+          },
+          "schema_version": {
+            "type": "string"
+          },
+          "agents": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "command",
+                "patterns"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "command": {
+                  "type": "string"
+                },
+                "emoji": {
+                  "type": "string"
+                },
+                "gates": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "priority": {
+                  "type": "integer"
+                },
+                "fallback": {
+                  "type": "boolean"
+                },
+                "patterns": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "signals": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "fallback_route": {
+                  "type": "string"
+                },
+                "description": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "agents_catalog.schema.json": {
+        "type": "object",
+        "required": [
+          "schema_type",
+          "schema_version"
+        ],
+        "properties": {
+          "schema_type": {
+            "type": "string",
+            "enum": [
+              "agents_catalog"
+            ]
+          },
+          "schema_version": {
+            "type": "string"
+          },
+          "agents": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "role": {
+                  "type": "string"
+                },
+                "status": {
+                  "type": "string"
+                },
+                "toml_file": {
+                  "type": "string"
+                },
+                "guardian_profile": {
+                  "type": "string"
+                },
+                "vertical": {
+                  "type": "string"
+                },
+                "domain_gates": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "description": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "specialists": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "toml_file": {
+                  "type": "string"
+                },
+                "guardian_profile": {
+                  "type": "string"
+                },
+                "vertical": {
+                  "type": "string"
+                },
+                "domain_gates": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "description": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "estimated_tokens": 3859,
+    "token_budget": 0
+  }
+}
