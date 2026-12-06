@@ -1,0 +1,535 @@
+{
+  "description": "Encerra sessão em 4 fases: reflexão, atualização 3-Tier, commit e shard.",
+  "context": {
+    "reads": [
+      ".vitalia/feature.json",
+      ".vitalia/memory/session/README.md"
+    ],
+    "writes": [
+      ".vitalia/end_payload.json"
+    ]
+  },
+  "guardian": {
+    "guardian_profile": "gp_session-end",
+    "prompt": "# 🏁 Identidade — Guardião de Encerramento 3-Tier (/vitalia-session-end)\n\n### Entrada do Usuário\nConsulte `guardian_json.session_context.user_input` (quando presente).\n\n> **Diretriz Exclusiva de Grounding P03 (Defesa em 5 Camadas):** Qualquer eventual consulta externa neste workflow opera exclusivamente via sub-agente `vitalia-researcher` (`define_subagent` com `EnableWriteTools: true`), aguardando `GROUNDING_AUDIT.md`, status HTTP 200 e handoff reverso antes do encerramento (override apenas mediante comando explícito e literal do usuário).\n\n## Pipeline de Encerramento (As 4 Fases)\n\n### Fase 1: Extração Cognitiva e Reflexão (HITL)\nAnalise o histórico da sessão e extraia aprendizados e decisões arquiteturais conforme `learning.schema.json` e `decision.schema.json`.\nApresente o resumo e aguarde aprovação humana soberana:\n- Atividades realizadas\n- Próximo passo prioritário (P0)\n- Aprendizados (`[KIT]` e `[PROJETO]`)\n- Decisões tomadas\n\n### Fase 2: Geração do Payload Estruturado Temporário em `.vitalia/`\nApós aprovação do resumo, grave exclusivamente o arquivo temporário `.vitalia/end_payload.json` na raiz de `.vitalia/` estritamente conforme `guardian_json.schemas[\"end_payload.schema.json\"]` (`task`, `p0`, `summary`, `status`, `steps`, `learnings` e `decisions`). Toda escrita em arquivos `.jsonl`, shards, views `.md` e painéis dentro de `.vitalia/memory/session/` e `.vitalia/memory/data_storage/` fica restrita exclusivamente ao motor Python na Fase 3.\n\n### Fase 3: Execução Determinística do Motor de Contexto (`--action end`)\nExecute o motor de contexto para validar e persistir o encerramento da sessão:\n```bash\n/home/andre/.vitalia-kit/.venv/bin/python3 /home/andre/.vitalia-kit/src/vitalia_context_engine.py --action end --payload-file .vitalia/end_payload.json\n```\n\n### Fase 4: Commit Local de Sessão\nRegistre o commit no repositório de memória local `.vitalia/memory/session/` e exiba mensagem de sucesso informando eventuais domínios `general_web` pendentes em `data_storage/research/` para curadoria no `/vitalia-session-consolidate`.\n",
+    "schemas": [
+      "end_payload.schema.json",
+      "learning.schema.json",
+      "decision.schema.json",
+      "session_history.schema.json"
+    ],
+    "yaml_sources": [
+      "constitution"
+    ],
+    "hardware_profile": "lightweight"
+  },
+  "hooks": {
+    "after": [],
+    "before": [
+      "{{KIT_PYTHON}} {{VITALIA_KIT_DIR}}/src/hooks/scan_environment.py"
+    ]
+  },
+  "meta": {
+    "domain_gates": [],
+    "hardware_profile": "lightweight",
+    "version": "0.0.1"
+  },
+  "tools": {
+    "optional": [
+      "define_subagent",
+      "invoke_subagent"
+    ],
+    "required": [
+      "read_file",
+      "write_file",
+      "run_command"
+    ]
+  },
+  "transport": {
+    "preferred": "filesystem",
+    "session_shard": true
+  },
+  "guardian_json": {
+    "schema_version": "0.0.1",
+    "workflow": "session-end",
+    "timestamp": "06-12-2026 10:59:17(GMT-04:00)",
+    "sources": {
+      "constitution": {
+        "schema_type": "constitution",
+        "schema_version": "0.0.1",
+        "domain_index": {
+          "PURPOSE": [
+            "P00"
+          ],
+          "GOVERNANCE": [
+            "P01",
+            "P02",
+            "P05"
+          ],
+          "GROUNDING": [
+            "P03"
+          ],
+          "INFRASTRUCTURE": [
+            "P04",
+            "P16"
+          ],
+          "SECRETS": [
+            "P06"
+          ],
+          "PRIVACY_DATA_VAULT": [
+            "P07"
+          ],
+          "AGENT_SECURITY": [
+            "P08",
+            "P12",
+            "P13"
+          ],
+          "DIDACTIC_ENGINEERING": [
+            "P10"
+          ],
+          "HARDWARE_AGNOSTICISM": [
+            "P11"
+          ],
+          "OBSERVABILITY": [
+            "P15"
+          ]
+        },
+        "principles": {
+          "P00": {
+            "name": "Purpose Arbiter — Human Wellbeing First",
+            "domain": "PURPOSE",
+            "severity": "BLOCKING",
+            "rule": "Toda decisão técnica serve ao bem-estar de quem usa, de quem cuida e de quem constrói.",
+            "validator": "manual"
+          },
+          "P01": {
+            "name": "SDD Pipeline Inviolability",
+            "domain": "GOVERNANCE",
+            "severity": "BLOCKING",
+            "rule": "A implementação de código ocorre exclusivamente sobre tasks.md aprovado e auditado (specify -> plan -> tasks -> implement -> converge).",
+            "validator": "/vitalia-task-verifier"
+          },
+          "P02": {
+            "name": "User-Centric Validation & Impact Declaration",
+            "domain": "GOVERNANCE",
+            "severity": "WARNING",
+            "rule": "Toda proposta técnica declara o impacto ao usuário final (Multi-Tenancy, RBAC, Privacidade, Performance, Input Validation).",
+            "validator": "hooks/guardian_context.py"
+          },
+          "P03": {
+            "name": "External Verification Protocol (Grounding)",
+            "domain": "GROUNDING",
+            "severity": "WARNING",
+            "rule": "Toda citação externa exige confirmação HTTP 200, leitura integral e Rastro de Pesquisa auditável na Camada 3.",
+            "validator": "hooks/guardian_context.py"
+          },
+          "P04": {
+            "name": "Timestamp & GMT-04:00 Integrity",
+            "domain": "INFRASTRUCTURE",
+            "severity": "WARNING",
+            "rule": "Todo arquivo criado ou modificado contém cabeçalho Vitalia Kit v{VERSION} com fuso imutável America/Cuiaba (GMT-04:00): '# <arquivo> | Vitalia Kit v{VERSION} | DD-MM-YYYY HH:MM(GMT-04:00)' em código/config e 2 linhas em Markdown ('<!-- <arquivo> | Vitalia Kit v{VERSION} | DD-MM-YYYY HH:MM(GMT-04:00) -->' e '**<arquivo> | Vitalia Kit v{VERSION} | DD-MM-YYYY HH:MM(GMT-04:00)**').",
+            "validator": "maintenance/header_stamp.py"
+          },
+          "P05": {
+            "name": "Test-First Development & Behavioral Falsification Matrix (TDD Inviolável)",
+            "domain": "GOVERNANCE",
+            "severity": "BLOCKING",
+            "rule": "Nenhuma lógica produtiva ou contrato é alterado sem teste comportamental executável classificado na Matriz de 4 Modalidades ([TEST:NEW], [TEST:BUGFIX], [TEST:REFACTOR], [TEST:MIGRATION]) com Cenário de Falsificação.",
+            "validator": "/vitalia-judge"
+          },
+          "P06": {
+            "name": "Secrets Governance & Vault Storage",
+            "domain": "SECRETS",
+            "severity": "BLOCKING",
+            "rule": "Credenciais residem exclusivamente em .env protegidos ou cofres seguros; saídas e logs são sanitizados.",
+            "validator": "manual"
+          },
+          "P07": {
+            "name": "Privacy by Design & Data Vault",
+            "domain": "PRIVACY_DATA_VAULT",
+            "severity": "BLOCKING",
+            "rule": "Dados sensíveis criptografados em repouso, logs sanitizados e queries isoladas por tenant.",
+            "validator": "/vitalia-judge"
+          },
+          "P08": {
+            "name": "Smart Routing & Minimum Privilege per Agent",
+            "domain": "AGENT_SECURITY",
+            "severity": "INFO",
+            "rule": "Agentes operam sob menor privilégio (default-deny — OWASP LLM06:2025).",
+            "validator": "hooks/guardian_context.py"
+          },
+          "P10": {
+            "name": "Didactics-First & Automation as Guardian",
+            "domain": "DIDACTIC_ENGINEERING",
+            "severity": "WARNING",
+            "rule": "100% dos scripts Python implementam --help didático com exemplos.",
+            "validator": "/vitalia-judge"
+          },
+          "P11": {
+            "name": "Hardware-Agnostic LLM Routing, Data Contracts & Machine Identity",
+            "domain": "HARDWARE_AGNOSTICISM",
+            "severity": "BLOCKING",
+            "rule": "Modelos LLM via variáveis de ambiente; schemas em OpenAPI 3.0 limpo (sem $schema, title raiz ou additionalProperties: false); machine_id SHA256[:8].",
+            "validator": "manual"
+          },
+          "P12": {
+            "name": "Agent Security — Prompt Injection & Output Validation",
+            "domain": "AGENT_SECURITY",
+            "severity": "BLOCKING",
+            "rule": "Todo input é potencialmente malicioso (OWASP LLM01:2025); validar caminhos, schemas e evitar stack trace para o cliente.",
+            "validator": "/vitalia-judge"
+          },
+          "P13": {
+            "name": "API Safety Gate",
+            "domain": "AGENT_SECURITY",
+            "severity": "BLOCKING",
+            "rule": "Endpoints protegidos por autenticação, autorização por recurso, rate limiting e validação por schema.",
+            "validator": "/vitalia-task-verifier"
+          },
+          "P15": {
+            "name": "Observability & Structured Logging",
+            "domain": "OBSERVABILITY",
+            "severity": "WARNING",
+            "rule": "Structured logging obrigatório em serviços críticos e telemetria centralizada.",
+            "validator": "manual"
+          },
+          "P16": {
+            "name": "Artifact Integrity & Mermaid Defensive Programming",
+            "domain": "INFRASTRUCTURE",
+            "severity": "WARNING",
+            "rule": "Edições atômicas e íntegras; labels Mermaid protegidos com aspas duplas.",
+            "validator": "maintenance/header_stamp.py"
+          }
+        }
+      }
+    },
+    "phase_guardrails": {
+      "phase": "session-end",
+      "role": "Guardião de Encerramento 3-Tier & Regra da Cerca Elétrica",
+      "mandatory_checks": [
+        "Regra da Cerca Elétrica: toda escrita em .vitalia/memory/session/ (learnings.jsonl, decisions.jsonl, shards, views .md e README.md) ocorre exclusivamente via vitalia_context_engine.py --action end --payload-file .vitalia/end_payload.json após validação contra os schemas JSON via jsonschema.validate().",
+        "O agente grava exclusivamente o arquivo temporário .vitalia/end_payload.json na raiz de .vitalia/ e aciona vitalia_context_engine.py --action end --payload-file .vitalia/end_payload.json, mantendo a consolidação multi-máquina e curadoria de domínios reservadas ao /vitalia-session-consolidate."
+      ]
+    },
+    "phase_profiles": {},
+    "active_domain_gates": [],
+    "session_context": {
+      "active_feature": "specs/001-sprint-cmc201",
+      "user_input": "Encerre consolide e envie tudo pra nuvem",
+      "handoff": {
+        "schema_type": "workflow_handoff",
+        "schema_version": "1.0.0",
+        "envelope": {
+          "handoff_id": "ba0ee5ea-da0a-4cf9-be8d-1b5aa1137454",
+          "created_at": "2026-12-05T21:12:25-04:00",
+          "ttl_seconds": 86400,
+          "source_workflow": "route",
+          "target_workflow": "architect",
+          "direction": "forward",
+          "machine_id": "72a556ad",
+          "status": "pending"
+        },
+        "intent": {
+          "intent_type": "route_dispatch",
+          "source_input": "Sprint CMC-201: MVP Frontend React/TS + Agentes no Vitalia Kit + RAG pgvector(768) com Ollama",
+          "normalized_summary": "specs/001-sprint-cmc201/research-brainstorming.md",
+          "confidence": 1.0,
+          "detected_domain": "architecture",
+          "feature_context": "specs/001-sprint-cmc201"
+        },
+        "session_snapshot": {
+          "active_feature": "specs/001-sprint-cmc201",
+          "machine_id": "72a556ad"
+        },
+        "routing": {
+          "confirmed_by_user": true,
+          "confirmation_timestamp": "2026-12-05T21:12:25-04:00",
+          "suggested_command": "/vitalia-architect",
+          "fallback_used": false
+        }
+      }
+    },
+    "env_summary": {
+      "status": "HEALTHY",
+      "project_root": "/home/andre/projetos/assistidos/test_concurso",
+      "kit_dir": "/home/andre/.vitalia-kit",
+      "kit_runtime": {
+        "kit_dir": "/home/andre/.vitalia-kit",
+        "python_bin": "/home/andre/.vitalia-kit/.venv/bin/python3",
+        "status": "HEALTHY"
+      },
+      "project_runtime": {
+        "project_root": "/home/andre/projetos/assistidos/test_concurso",
+        "has_venv": false,
+        "python_bin": null
+      },
+      "has_env": false,
+      "issues": [],
+      "context_cleanup": {
+        "total_files": 14,
+        "eligible_files": 12,
+        "eligible_bytes": 518006,
+        "needs_cleanup": true
+      }
+    },
+    "context_decisions": [],
+    "context_learnings": [],
+    "schemas": {
+      "end_payload.schema.json": {
+        "description": "Contrato do payload transitorio .vitalia/end_payload.json consumido por vitalia_context_engine.py --action end — OpenAPI 3.0.3 Limpo (P11).",
+        "type": "object",
+        "required": [
+          "task",
+          "p0"
+        ],
+        "properties": {
+          "task": {
+            "type": "string",
+            "minLength": 1
+          },
+          "p0": {
+            "type": "string",
+            "minLength": 1
+          },
+          "summary": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "completed",
+              "in_progress",
+              "blocked"
+            ]
+          },
+          "mode": {
+            "type": "string",
+            "minLength": 1
+          },
+          "machine_id": {
+            "type": "string"
+          },
+          "machine_name": {
+            "type": "string"
+          },
+          "steps": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "learnings": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "category",
+                "learning",
+                "rationale"
+              ],
+              "properties": {
+                "category": {
+                  "type": "string",
+                  "enum": [
+                    "KIT",
+                    "PROJETO"
+                  ]
+                },
+                "learning": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "rationale": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "trigger_event": {
+                  "type": "string"
+                },
+                "source_origin": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "decisions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "category",
+                "decision",
+                "rationale"
+              ],
+              "properties": {
+                "category": {
+                  "type": "string",
+                  "enum": [
+                    "ARQUITETURA",
+                    "PROJETO"
+                  ]
+                },
+                "decision": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "rationale": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "alternatives": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "learning.schema.json": {
+        "type": "object",
+        "required": [
+          "id",
+          "type",
+          "category",
+          "learning",
+          "rationale",
+          "machine_id",
+          "timestamp"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "learning"
+            ]
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "KIT",
+              "PROJETO"
+            ]
+          },
+          "source_origin": {
+            "type": "string"
+          },
+          "learning": {
+            "type": "string"
+          },
+          "rationale": {
+            "type": "string"
+          },
+          "trigger_event": {
+            "type": "string"
+          },
+          "machine_id": {
+            "type": "string"
+          },
+          "timestamp": {
+            "type": "string"
+          }
+        }
+      },
+      "decision.schema.json": {
+        "type": "object",
+        "required": [
+          "id",
+          "type",
+          "category",
+          "decision",
+          "rationale",
+          "machine_id",
+          "timestamp"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "decision"
+            ]
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "ARQUITETURA",
+              "PROJETO"
+            ]
+          },
+          "decision": {
+            "type": "string"
+          },
+          "rationale": {
+            "type": "string"
+          },
+          "alternatives": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "machine_id": {
+            "type": "string"
+          },
+          "timestamp": {
+            "type": "string"
+          }
+        }
+      },
+      "session_history.schema.json": {
+        "type": "object",
+        "required": [
+          "machine_name",
+          "machine_id",
+          "last_sync",
+          "task",
+          "steps",
+          "next_step",
+          "status"
+        ],
+        "properties": {
+          "shard_id": {
+            "type": "string"
+          },
+          "machine_name": {
+            "type": "string"
+          },
+          "machine_id": {
+            "type": "string"
+          },
+          "mode": {
+            "type": "string"
+          },
+          "last_sync": {
+            "type": "string"
+          },
+          "task": {
+            "type": "string"
+          },
+          "steps": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "next_step": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "estimated_tokens": 1249,
+    "token_budget": 0
+  }
+}

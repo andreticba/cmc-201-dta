@@ -22,3 +22,25 @@ Skills geradas com sucesso: 34
 [05-12-2026 20:38:10(GMT-04:00)]    ✅ Skills e manifesto sincronizados.
 [05-12-2026 20:38:10(GMT-04:00)] [8/8] Auditoria pós-instalação e conclusão
 [05-12-2026 20:38:10(GMT-04:00)] ✅ Vitalia Kit v0.0.1 instalado com sucesso no projeto: /home/andre/projetos/assistidos/test_concurso
+[06-12-2026 10:56:21(GMT-04:00)] ============================================================
+[06-12-2026 10:56:21(GMT-04:00)]   Instalação Vitalia Kit v0.0.1
+[06-12-2026 10:56:21(GMT-04:00)]   Projeto: /home/andre/projetos/assistidos/test_concurso
+[06-12-2026 10:56:21(GMT-04:00)] ============================================================
+[06-12-2026 10:56:21(GMT-04:00)] [1/8] Validação do ambiente, git e runtime isolado (.venv)
+[06-12-2026 10:56:21(GMT-04:00)]    ✅ KIT_DIR: /home/andre/.vitalia-kit
+[06-12-2026 10:56:21(GMT-04:00)]    ✅ KIT_PYTHON: /home/andre/.vitalia-kit/.venv/bin/python3
+[06-12-2026 10:56:21(GMT-04:00)] [2/8] Preparação da estrutura .vitalia/ (feature.json, extensions.yml e memória)
+[06-12-2026 10:56:21(GMT-04:00)] [3/8] Coleta e reconciliação de repositórios Git (session_repo / data_repo)
+[06-12-2026 10:56:21(GMT-04:00)]    ℹ️  Informe a URL Git para sessão (--session-repo) [Enter vazio para operação puramente local]:
+[06-12-2026 10:56:34(GMT-04:00)]    ℹ️  Informe a URL Git para dados (--data-repo) [Enter vazio para operação puramente local]:
+[06-12-2026 10:56:42(GMT-04:00)] [4/8] Provisionamento de .vitalia/memory/session/
+[06-12-2026 10:56:42(GMT-04:00)]    ✅ Repositório de sessão pronto em /home/andre/projetos/assistidos/test_concurso/.vitalia/memory/session
+[06-12-2026 10:56:42(GMT-04:00)] [5/8] Provisionamento de .vitalia/memory/data_storage/
+[06-12-2026 10:56:42(GMT-04:00)]    ✅ Repositório de dados pronto em /home/andre/projetos/assistidos/test_concurso/.vitalia/memory/data_storage
+[06-12-2026 10:56:42(GMT-04:00)] [6/8] Gravação de .vitalia/config.yml e regras idempotentes de .gitignore
+[06-12-2026 10:56:42(GMT-04:00)]    ✅ config.yml e .gitignore atualizados.
+[06-12-2026 10:56:42(GMT-04:00)] [7/8] Materialização de skills, manifesto SHA-256 e .agents/AGENTS.md
+Skills geradas com sucesso: 34
+[06-12-2026 10:56:42(GMT-04:00)]    ✅ Skills e manifesto sincronizados.
+[06-12-2026 10:56:42(GMT-04:00)] [8/8] Auditoria pós-instalação e conclusão
+[06-12-2026 10:56:42(GMT-04:00)] ✅ Vitalia Kit v0.0.1 instalado com sucesso no projeto: /home/andre/projetos/assistidos/test_concurso

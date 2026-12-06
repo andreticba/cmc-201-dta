@@ -12,3 +12,4 @@
 {"id": "analyze_532fa24643ee", "title": "analyze context (72a556ad)", "json_path": "72a556ad/analyze_532fa24643ee.json", "md_path": "72a556ad/analyze_532fa24643ee.md", "workflow": "analyze", "machine_id": "72a556ad"}
 {"id": "spec-implement_0efe33432fd5", "title": "spec-implement context (72a556ad)", "json_path": "72a556ad/spec-implement_0efe33432fd5.json", "md_path": "72a556ad/spec-implement_0efe33432fd5.md", "workflow": "spec-implement", "machine_id": "72a556ad"}
 {"id": "converge_d8c2856a9b5f", "title": "converge context (72a556ad)", "json_path": "72a556ad/converge_d8c2856a9b5f.json", "md_path": "72a556ad/converge_d8c2856a9b5f.md", "workflow": "converge", "machine_id": "72a556ad"}
+{"id": "session-end_d9428069b8da", "title": "session-end context (72a556ad)", "json_path": "72a556ad/session-end_d9428069b8da.json", "md_path": "72a556ad/session-end_d9428069b8da.md", "workflow": "session-end", "machine_id": "72a556ad"}
